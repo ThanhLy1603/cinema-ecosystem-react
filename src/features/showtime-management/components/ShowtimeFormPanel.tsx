@@ -11,7 +11,7 @@ import TextField from '@/components/ui/TextField';
 import { getErrorData, getErrorMessage, getFieldErrors } from '@/lib/common/apiError';
 import { parseMoneyInput } from '@/lib/common/moneyInput';
 import { formatDuration } from '@/lib/movie/movieFormat';
-import { AGE_RATING_DESCRIPTIONS, MOVIE_STATUS_LABELS } from '@/lib/movie/movieLabels';
+import { AGE_RATING_DESCRIPTIONS } from '@/lib/movie/movieLabels';
 import {
    addMinutesToInstant,
    isValidDate,
@@ -25,7 +25,7 @@ import type { ShowtimePrice } from '@/types/showtime/pricing';
 import type { MovieInfo, Showtime, ShowtimeConflict, ShowtimeRequest } from '@/types/showtime/showtime';
 import { getSuggestedStartTime } from '../utils/conflictSuggestion';
 import { useShowtimePricePreview } from '../hooks/useShowtimePricePreview';
-import { CLEANING_MINUTES } from '../utils/labels';
+import { CLEANING_MINUTES, buildMovieLabel } from '../utils/labels';
 import { hasErrors, validateShowtimeForm, type ShowtimeFormErrors, type ShowtimeFormValues } from '../utils/validation';
 import ShowtimeColorLegend from './ShowtimeColorLegend';
 import ShowtimeConflictList from './ShowtimeConflictList';
@@ -76,11 +76,6 @@ function buildInitialValues(panelState: ShowtimePanelState): ShowtimeFormValues 
       startTime: toVietnamTimeOfDay(showtime.startTime),
       basePrice: String(showtime.basePrice),
    };
-}
-
-function buildMovieLabel(movieInfo: MovieInfo): string {
-   const statusSuffix: string = movieInfo.status === 'COMING_SOON' ? ` · ${MOVIE_STATUS_LABELS.COMING_SOON}` : '';
-   return `${movieInfo.title} · ${AGE_RATING_DESCRIPTIONS[movieInfo.rated]} · ${formatDuration(movieInfo.durationMinutes)}${statusSuffix}`;
 }
 
 function computeSlotPreview(

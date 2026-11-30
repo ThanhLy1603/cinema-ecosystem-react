@@ -18,7 +18,8 @@ export type AuditAction =
   | 'PRICE_RULE_CREATED'
   | 'PRICE_RULE_UPDATED'
   | 'PRICE_RULE_DELETED'
-  | 'PRICE_RULE_RESTORED';
+  | 'PRICE_RULE_RESTORED'
+  | 'SEAT_SURCHARGE_CHANGED';
 
 export type RevenueChannelCode = 'ONLINE' | 'COUNTER_TICKET' | 'COUNTER_FNB';
 

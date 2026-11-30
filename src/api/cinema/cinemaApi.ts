@@ -11,6 +11,7 @@ import type {
    FacilityRequest,
    SeatLayout,
    SeatType,
+   SeatTypeSurchargeRequest,
 } from '@/types/cinema/cinema';
 
 export async function getCinemaOptions(): Promise<CinemaOption[]> {
@@ -43,6 +44,17 @@ export async function getPublicCinema(slug: string): Promise<CinemaDetail> {
 export async function getSeatTypes(): Promise<SeatType[]> {
    const axiosResponse: AxiosResponse<ApiResponse<SeatType[]>> =
       await axiosInstance.get<ApiResponse<SeatType[]>>('/seat-types');
+   return axiosResponse.data.data;
+}
+
+export async function updateSeatTypeSurcharge(
+   seatTypeId: number,
+   seatTypeSurchargeRequest: SeatTypeSurchargeRequest,
+): Promise<SeatType> {
+   const axiosResponse: AxiosResponse<ApiResponse<SeatType>> = await axiosInstance.put<ApiResponse<SeatType>>(
+      `/admin/seat-types/${seatTypeId}/surcharge`,
+      seatTypeSurchargeRequest,
+   );
    return axiosResponse.data.data;
 }
 

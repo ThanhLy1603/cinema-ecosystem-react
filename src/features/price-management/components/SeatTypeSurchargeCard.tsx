@@ -1,10 +1,19 @@
 import type { UseQueryResult } from '@tanstack/react-query';
+import { Pencil } from 'lucide-react';
 import type { ReactElement } from 'react';
+import Alert from '@/components/ui/Alert';
+import Button from '@/components/ui/Button';
+import { getErrorMessage } from '@/lib/common/apiError';
 import { formatVnd } from '@/lib/common/currencyFormat';
 import { useSeatTypes } from '@/lib/cinema/useSeatTypes';
 import type { SeatType } from '@/types/cinema/cinema';
 
-export function SeatTypeSurchargeCard(): ReactElement {
+interface SeatTypeSurchargeCardProps {
+   canManage: boolean;
+   onEdit: (seatType: SeatType) => void;
+}
+
+export function SeatTypeSurchargeCard({ canManage, onEdit }: SeatTypeSurchargeCardProps): ReactElement {
    const seatTypesQuery: UseQueryResult<SeatType[]> = useSeatTypes();
    const seatTypes: SeatType[] = seatTypesQuery.data ?? [];
 
@@ -17,16 +26,57 @@ export function SeatTypeSurchargeCard(): ReactElement {
             </p>
          </div>
          {seatTypesQuery.isPending && <p className="text-sm text-ink-500">Đang tải...</p>}
-         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {seatTypes.map((seatType) => (
-               <li key={seatType.id} className="rounded-2xl bg-ink-50 px-4 py-3 ring-1 ring-ink-100">
-                  <p className="text-sm font-bold text-ink-900">{seatType.name}</p>
-                  <p className="mt-0.5 text-base font-semibold text-brand-700">
-                     {seatType.defaultSurcharge > 0 ? `+${formatVnd(seatType.defaultSurcharge)}` : 'Không phụ thu'}
-                  </p>
-               </li>
-            ))}
-         </ul>
+         {seatTypesQuery.isError && <Alert variant="error">{getErrorMessage(seatTypesQuery.error)}</Alert>}
+         {seatTypes.length > 0 && (
+            <div className="overflow-x-auto rounded-xl ring-1 ring-ink-200">
+               <table className="w-full table-fixed text-left text-sm">
+                  <thead className="border-b border-ink-100 bg-ink-50/80 text-xs text-ink-500">
+                     <tr>
+                        <th data-align="left" scope="col" className="px-4 py-2.5 font-semibold">
+                           Loại ghế
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                           Phụ thu
+                        </th>
+                        {canManage && (
+                           <th scope="col" className="w-[20%] px-4 py-2.5 font-semibold">
+                              Thao tác
+                           </th>
+                        )}
+                     </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ink-100">
+                     {seatTypes.map((seatType) => (
+                        <tr key={seatType.id} className="hover:bg-ink-50/60">
+                           <th data-align="left" scope="row" className="px-4 py-3 font-semibold text-ink-900">
+                              {seatType.name}
+                           </th>
+                           <td className="px-4 py-3 font-bold text-brand-700">
+                              {seatType.defaultSurcharge > 0
+                                 ? `+${formatVnd(seatType.defaultSurcharge)}`
+                                 : 'Không phụ thu'}
+                           </td>
+                           {canManage && (
+                              <td className="px-4 py-3">
+                                 <div className="flex justify-center">
+                                    <Button
+                                       variant="edit"
+                                       className="h-9 px-3"
+                                       aria-label={`Sửa phụ thu ${seatType.name}`}
+                                       icon={<Pencil className="size-4" aria-hidden="true" />}
+                                       onClick={() => onEdit(seatType)}
+                                    >
+                                       Sửa
+                                    </Button>
+                                 </div>
+                              </td>
+                           )}
+                        </tr>
+                     ))}
+                  </tbody>
+               </table>
+            </div>
+         )}
       </section>
    );
 }

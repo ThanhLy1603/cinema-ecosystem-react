@@ -68,6 +68,10 @@ export interface SeatType {
   span: number;
 }
 
+export interface SeatTypeSurchargeRequest {
+  defaultSurcharge: number;
+}
+
 export interface SeatLayoutSeat {
   id: number;
   row: string;

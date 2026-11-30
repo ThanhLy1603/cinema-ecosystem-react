@@ -30,6 +30,7 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
    PRICE_RULE_UPDATED: 'Sửa quy tắc giá vé',
    PRICE_RULE_DELETED: 'Xóa quy tắc giá vé',
    PRICE_RULE_RESTORED: 'Khôi phục quy tắc giá vé',
+   SEAT_SURCHARGE_CHANGED: 'Phụ thu loại ghế',
 };
 
 export const SCAN_ACTION_LABELS: Record<TicketScanAction, string> = {

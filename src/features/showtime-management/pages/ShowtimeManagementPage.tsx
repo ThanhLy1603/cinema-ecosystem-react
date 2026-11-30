@@ -1,5 +1,5 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, CopyPlus, Plus } from 'lucide-react';
+import { CalendarPlus, ChevronLeft, ChevronRight, CopyPlus, LogOut, Plus } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { listAdminShowtimes } from '@/api/showtime/showtimeApi';
 import { listHalls } from '@/api/cinema/hallApi';
@@ -18,9 +18,14 @@ import {
    toVietnamDate,
    todayInVietnam,
 } from '@/lib/common/vietnamTime';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { useShowtimeDraftStore } from '@/stores/useShowtimeDraftStore';
 import type { CinemaOption, Hall } from '@/types/cinema/cinema';
 import type { MovieInfo, Showtime, ShowtimeConflict } from '@/types/showtime/showtime';
+import type { ShowtimeDraftSession } from '@/types/showtime/showtimeDraft';
 import BulkShowtimePanel, { type BulkPanelState } from '../components/BulkShowtimePanel';
+import DiscardDraftsModal from '../components/DiscardDraftsModal';
+import DraftScheduleWorkspace from '../components/DraftScheduleWorkspace';
 import ShowtimeFormPanel, { type ShowtimePanelState } from '../components/ShowtimeFormPanel';
 import ShowtimeTimeline, { type AttemptedSlot } from '../components/ShowtimeTimeline';
 import { useSchedulableMovies } from '../hooks/useSchedulableMovies';
@@ -32,12 +37,21 @@ interface ConflictState {
    attemptedSlot: AttemptedSlot;
 }
 
+type PendingDiscard = { kind: 'exit' } | { kind: 'retarget'; cinemaId: number; date: string };
+
 const HALLS_STALE_TIME_MS: number = 30 * 1000;
 const DEFAULT_START_TIME: string = '09:00';
 
 export function ShowtimeManagementPage(): ReactElement {
-   const [selectedCinemaId, setSelectedCinemaId] = useState<string | null>(null);
-   const [selectedDate, setSelectedDate] = useState<string>(todayInVietnam);
+   const { user } = useAuthStore();
+   const { showtimeDraftSession, showtimeDrafts, startSession, retargetSession, endSession } = useShowtimeDraftStore();
+   const ownShowtimeDraftSession: ShowtimeDraftSession | null =
+      showtimeDraftSession && showtimeDraftSession.ownerUserId === user?.id ? showtimeDraftSession : null;
+   const [selectedCinemaId, setSelectedCinemaId] = useState<string | null>(() =>
+      ownShowtimeDraftSession ? String(ownShowtimeDraftSession.cinemaId) : null,
+   );
+   const [selectedDate, setSelectedDate] = useState<string>(() => ownShowtimeDraftSession?.date ?? todayInVietnam());
+   const [pendingDiscard, setPendingDiscard] = useState<PendingDiscard | null>(null);
    const [panelState, setPanelState] = useState<ShowtimePanelState | null>(null);
    const [bulkPanelState, setBulkPanelState] = useState<BulkPanelState | null>(null);
    const [conflictState, setConflictState] = useState<ConflictState | null>(null);
@@ -73,17 +87,67 @@ export function ShowtimeManagementPage(): ReactElement {
       label: `${cinemaOption.name} · ${cinemaOption.city}`,
    }));
    const hasBookableHall: boolean = halls.some((hall) => hall.status === 'ACTIVE');
+   const isDraftMode: boolean =
+      ownShowtimeDraftSession !== null &&
+      ownShowtimeDraftSession.cinemaId === cinemaId &&
+      ownShowtimeDraftSession.date === selectedDate;
 
-   function changeCinema(nextCinemaId: string): void {
+   function applyTarget(nextCinemaId: string, nextDate: string): void {
       setSelectedCinemaId(nextCinemaId);
+      setSelectedDate(nextDate);
       setConflictState(null);
       setSuccessMessage(null);
    }
 
+   function requestTarget(nextCinemaId: string, nextDate: string): void {
+      const isMovingDraftSession: boolean =
+         ownShowtimeDraftSession !== null &&
+         nextCinemaId !== '' &&
+         isValidDate(nextDate) &&
+         (ownShowtimeDraftSession.cinemaId !== Number(nextCinemaId) || ownShowtimeDraftSession.date !== nextDate);
+      if (isMovingDraftSession && showtimeDrafts.length > 0) {
+         setPendingDiscard({ kind: 'retarget', cinemaId: Number(nextCinemaId), date: nextDate });
+         return;
+      }
+      if (isMovingDraftSession) {
+         retargetSession(Number(nextCinemaId), nextDate);
+      }
+      applyTarget(nextCinemaId, nextDate);
+   }
+
+   function changeCinema(nextCinemaId: string): void {
+      requestTarget(nextCinemaId, selectedDate);
+   }
+
    function changeDate(nextDate: string): void {
-      setSelectedDate(nextDate);
+      requestTarget(effectiveCinemaId, nextDate);
+   }
+
+   function handleStartDraftMode(): void {
+      if (cinemaId === null || !user) {
+         return;
+      }
       setConflictState(null);
       setSuccessMessage(null);
+      startSession({ ownerUserId: user.id, cinemaId, date: selectedDate });
+   }
+
+   function handleExitDraftMode(): void {
+      if (showtimeDrafts.length > 0) {
+         setPendingDiscard({ kind: 'exit' });
+         return;
+      }
+      endSession();
+   }
+
+   function handleConfirmDiscard(): void {
+      if (pendingDiscard?.kind === 'retarget') {
+         retargetSession(pendingDiscard.cinemaId, pendingDiscard.date);
+         applyTarget(String(pendingDiscard.cinemaId), pendingDiscard.date);
+      } else {
+         endSession();
+      }
+      setPendingDiscard(null);
    }
 
    function openCreatePanel(hallId: string, startTime: string): void {
@@ -163,23 +227,46 @@ export function ShowtimeManagementPage(): ReactElement {
                   phòng.
                </p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            {isDraftMode ? (
                <Button
                   variant="secondary"
-                  onClick={handleCopyDay}
-                  disabled={cinemaId === null || showtimes.length === 0 || !isValidDate(selectedDate)}
-                  icon={<CopyPlus className="size-4" aria-hidden="true" />}
+                  onClick={handleExitDraftMode}
+                  icon={<LogOut className="size-4" aria-hidden="true" />}
                >
-                  Sao chép cả ngày
+                  Thoát xếp lịch
                </Button>
-               <Button
-                  onClick={handleCreateFromToolbar}
-                  disabled={cinemaId === null || !hasBookableHall}
-                  icon={<Plus className="size-4" aria-hidden="true" />}
-               >
-                  Thêm suất chiếu
-               </Button>
-            </div>
+            ) : (
+               <div className="flex flex-wrap gap-3">
+                  <Button
+                     variant="schedule"
+                     onClick={handleStartDraftMode}
+                     disabled={
+                        cinemaId === null ||
+                        !hasBookableHall ||
+                        !isValidDate(selectedDate) ||
+                        selectedDate < todayInVietnam()
+                     }
+                     icon={<CalendarPlus className="size-4" aria-hidden="true" />}
+                  >
+                     Xếp nhiều suất
+                  </Button>
+                  <Button
+                     variant="secondary"
+                     onClick={handleCopyDay}
+                     disabled={cinemaId === null || showtimes.length === 0 || !isValidDate(selectedDate)}
+                     icon={<CopyPlus className="size-4" aria-hidden="true" />}
+                  >
+                     Sao chép cả ngày
+                  </Button>
+                  <Button
+                     onClick={handleCreateFromToolbar}
+                     disabled={cinemaId === null || !hasBookableHall}
+                     icon={<Plus className="size-4" aria-hidden="true" />}
+                  >
+                     Thêm suất chiếu
+                  </Button>
+               </div>
+            )}
          </header>
 
          <div className="grid grid-cols-1 gap-4 rounded-3xl bg-white p-5 shadow-card ring-1 ring-ink-200/80 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
@@ -250,7 +337,18 @@ export function ShowtimeManagementPage(): ReactElement {
             </div>
          )}
 
-         {cinemaId !== null && halls.length > 0 && isValidDate(selectedDate) && (
+         {cinemaId !== null && halls.length > 0 && isDraftMode && (
+            <DraftScheduleWorkspace
+               key={`${cinemaId}-${selectedDate}`}
+               date={selectedDate}
+               halls={halls}
+               showtimes={showtimes}
+               movieInfos={movieInfos}
+               onSaved={refreshShowtimes}
+            />
+         )}
+
+         {cinemaId !== null && halls.length > 0 && isValidDate(selectedDate) && !isDraftMode && (
             <>
                <ShowtimeTimeline
                   date={selectedDate}
@@ -270,6 +368,14 @@ export function ShowtimeManagementPage(): ReactElement {
          )}
          {showtimesQuery.isPending && cinemaId !== null && (
             <p className="text-sm text-ink-500">Đang tải lịch chiếu...</p>
+         )}
+
+         {pendingDiscard && (
+            <DiscardDraftsModal
+               draftCount={showtimeDrafts.length}
+               onConfirm={handleConfirmDiscard}
+               onClose={() => setPendingDiscard(null)}
+            />
          )}
 
          {bulkPanelState && (

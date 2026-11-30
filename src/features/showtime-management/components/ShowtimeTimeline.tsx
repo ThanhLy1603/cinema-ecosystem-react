@@ -20,6 +20,7 @@ import {
    pixelsToTimeOfDay,
    type TimelineBlockLayout,
 } from '../utils/timeline';
+import TimelineDraftItems, { type TimelineDraftLayer } from './TimelineDraftItems';
 
 export interface AttemptedSlot {
    hallId: number;
@@ -32,14 +33,16 @@ interface ShowtimeTimelineProps {
    date: string;
    halls: Hall[];
    showtimes: Showtime[];
-   conflictShowtimeIds: ReadonlySet<number>;
-   attemptedSlot: AttemptedSlot | null;
-   selectedShowtimeId: number | null;
-   onSelectShowtime: (showtime: Showtime) => void;
-   onCreateAt: (hallId: number, timeOfDay: string) => void;
+   conflictShowtimeIds?: ReadonlySet<number>;
+   attemptedSlot?: AttemptedSlot | null;
+   selectedShowtimeId?: number | null;
+   timelineDraftLayer?: TimelineDraftLayer;
+   onSelectShowtime?: (showtime: Showtime) => void;
+   onCreateAt?: (hallId: number, timeOfDay: string) => void;
 }
 
 const HOUR_MARKS: number[] = getHourMarks();
+const NO_CONFLICT_IDS: ReadonlySet<number> = new Set();
 const INITIAL_SCROLL_HOUR: number = 8;
 const GRID_BACKGROUND: string = `repeating-linear-gradient(to right, transparent 0, transparent ${PIXELS_PER_HOUR - 1}px, rgb(208 218 232 / 0.7) ${PIXELS_PER_HOUR - 1}px, rgb(208 218 232 / 0.7) ${PIXELS_PER_HOUR}px)`;
 
@@ -58,9 +61,10 @@ export function ShowtimeTimeline({
    date,
    halls,
    showtimes,
-   conflictShowtimeIds,
-   attemptedSlot,
-   selectedShowtimeId,
+   conflictShowtimeIds = NO_CONFLICT_IDS,
+   attemptedSlot = null,
+   selectedShowtimeId = null,
+   timelineDraftLayer,
    onSelectShowtime,
    onCreateAt,
 }: ShowtimeTimelineProps): ReactElement {
@@ -80,12 +84,19 @@ export function ShowtimeTimeline({
          return;
       }
       const laneBounds: DOMRect = mouseEvent.currentTarget.getBoundingClientRect();
-      onCreateAt(hall.id, pixelsToTimeOfDay(mouseEvent.clientX - laneBounds.left));
+      const offsetX: number = mouseEvent.clientX - laneBounds.left;
+      if (timelineDraftLayer) {
+         timelineDraftLayer.onPlace(hall.id, offsetX / PIXELS_PER_MINUTE);
+         return;
+      }
+      onCreateAt?.(hall.id, pixelsToTimeOfDay(offsetX));
    }
 
    function handleShowtimeClick(showtime: Showtime, mouseEvent: MouseEvent<HTMLButtonElement>): void {
       mouseEvent.stopPropagation();
-      onSelectShowtime(showtime);
+      if (!timelineDraftLayer) {
+         onSelectShowtime?.(showtime);
+      }
    }
 
    function renderShowtimeBlock(showtime: Showtime): ReactElement | null {
@@ -130,6 +141,7 @@ export function ShowtimeTimeline({
                      ? 'z-10 animate-pulse border-danger-500 bg-danger-100 text-danger-900 ring-4 ring-danger-300'
                      : getMovieColorClasses(showtime.movieId),
                   isSelected && !isConflicting && 'ring-4 ring-brand-300',
+                  timelineDraftLayer && 'cursor-default opacity-80 hover:shadow-sm',
                )}
                style={{ left: timelineBlockLayout.left, width: timelineBlockLayout.width }}
             >
@@ -193,6 +205,7 @@ export function ShowtimeTimeline({
             </div>
             <div
                onClick={(mouseEvent) => handleLaneClick(hall, mouseEvent)}
+               data-draft-hall-id={timelineDraftLayer && isBookable ? hall.id : undefined}
                className={cn(
                   'relative shrink-0',
                   isBookable ? 'cursor-copy hover:bg-brand-50/40' : 'cursor-not-allowed bg-ink-50',
@@ -205,6 +218,7 @@ export function ShowtimeTimeline({
             >
                {hallShowtimes.map(renderShowtimeBlock)}
                {renderAttemptedSlot(hall)}
+               {timelineDraftLayer && <TimelineDraftItems hallId={hall.id} timelineDraftLayer={timelineDraftLayer} />}
                {isToday && nowMinutes >= 0 && nowMinutes <= MINUTES_PER_DAY && (
                   <div
                      aria-hidden="true"
@@ -220,7 +234,8 @@ export function ShowtimeTimeline({
    return (
       <div
          ref={scrollContainerRef}
-         className="overflow-x-auto rounded-3xl bg-white shadow-card ring-1 ring-ink-200/80"
+         data-timeline-scroll
+         className="isolate overflow-x-auto rounded-3xl bg-white shadow-card ring-1 ring-ink-200/80"
          role="region"
          aria-label="Lịch chiếu theo phòng chiếu"
          tabIndex={0}

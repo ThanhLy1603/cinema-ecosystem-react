@@ -141,3 +141,8 @@ export interface ShowtimeDayCopyRequest {
   targetDates: string[];
   dryRun: boolean;
 }
+
+export interface ShowtimeBulkCreateRequest {
+  items: ShowtimeRequest[];
+  dryRun: boolean;
+}

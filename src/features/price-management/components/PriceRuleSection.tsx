@@ -36,58 +36,62 @@ function PriceRuleRow({ priceRule, canManage, onEdit, onChanged }: PriceRuleRowP
    });
 
    return (
-      <li className="space-y-2 py-4 first:pt-0 last:pb-0">
-         <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0 space-y-0.5">
-               <p className="font-bold text-ink-900">{priceRule.ruleName}</p>
-               <p className="text-sm text-ink-600">{describeCondition(priceRule)}</p>
-               {validityLabel && <p className="text-xs text-ink-500">Áp dụng: {validityLabel}</p>}
-            </div>
-            <div className="flex items-center gap-3">
-               <span className="rounded-full bg-brand-50 px-3 py-1 text-sm font-bold text-brand-700 ring-1 ring-brand-100">
-                  +{formatVnd(priceRule.surchargeAmount)}
-               </span>
-               {canManage && priceRule.deleted && (
-                  <RestoreButton restore={() => restorePriceRule(priceRule.id)} onRestored={onChanged} />
-               )}
-               {canManage && !priceRule.deleted && !isConfirmingDelete && (
-                  <>
-                     <Button
-                        variant="edit"
-                        className="h-9 px-3"
-                        icon={<Pencil className="size-4" aria-hidden="true" />}
-                        onClick={() => onEdit(priceRule)}
-                     >
-                        Sửa
-                     </Button>
-                     <Button
-                        variant="remove"
-                        className="h-9 px-3"
-                        aria-label={`Xóa quy tắc ${priceRule.ruleName}`}
-                        icon={<Trash2 className="size-4" aria-hidden="true" />}
-                        onClick={() => setIsConfirmingDelete(true)}
-                     />
-                  </>
-               )}
-               {canManage && !priceRule.deleted && isConfirmingDelete && (
-                  <>
-                     <Button
-                        variant="destructive"
-                        className="h-9 px-3"
-                        isLoading={deleteMutation.isPending}
-                        onClick={() => deleteMutation.mutate()}
-                     >
-                        Xác nhận xóa
-                     </Button>
-                     <Button variant="ghost" className="h-9 px-3" onClick={() => setIsConfirmingDelete(false)}>
-                        Hủy
-                     </Button>
-                  </>
-               )}
-            </div>
-         </div>
-         {deleteMutation.isError && <Alert variant="error">{getErrorMessage(deleteMutation.error)}</Alert>}
-      </li>
+      <tr className="hover:bg-ink-50/60">
+         <th data-align="left" scope="row" className="px-4 py-3 font-semibold text-ink-900">
+            {priceRule.ruleName}
+         </th>
+         <td data-align="left" className="px-4 py-3 text-ink-700">
+            {describeCondition(priceRule)}
+         </td>
+         <td className="px-4 py-3 text-ink-700">{validityLabel ?? 'Không giới hạn'}</td>
+         <td className="whitespace-nowrap px-4 py-3 font-bold text-brand-700">
+            +{formatVnd(priceRule.surchargeAmount)}
+         </td>
+         {canManage && (
+            <td className="px-4 py-3">
+               <div className="flex flex-wrap items-center justify-center gap-2">
+                  {priceRule.deleted && (
+                     <RestoreButton restore={() => restorePriceRule(priceRule.id)} onRestored={onChanged} />
+                  )}
+                  {!priceRule.deleted && !isConfirmingDelete && (
+                     <>
+                        <Button
+                           variant="edit"
+                           className="h-9 px-3"
+                           icon={<Pencil className="size-4" aria-hidden="true" />}
+                           onClick={() => onEdit(priceRule)}
+                        >
+                           Sửa
+                        </Button>
+                        <Button
+                           variant="remove"
+                           className="h-9 px-3"
+                           aria-label={`Xóa quy tắc ${priceRule.ruleName}`}
+                           icon={<Trash2 className="size-4" aria-hidden="true" />}
+                           onClick={() => setIsConfirmingDelete(true)}
+                        />
+                     </>
+                  )}
+                  {!priceRule.deleted && isConfirmingDelete && (
+                     <>
+                        <Button
+                           variant="destructive"
+                           className="h-9 px-3"
+                           isLoading={deleteMutation.isPending}
+                           onClick={() => deleteMutation.mutate()}
+                        >
+                           Xác nhận xóa
+                        </Button>
+                        <Button variant="ghost" className="h-9 px-3" onClick={() => setIsConfirmingDelete(false)}>
+                           Hủy
+                        </Button>
+                     </>
+                  )}
+               </div>
+               {deleteMutation.isError && <Alert variant="error">{getErrorMessage(deleteMutation.error)}</Alert>}
+            </td>
+         )}
+      </tr>
    );
 }
 
@@ -124,17 +128,42 @@ export function PriceRuleSection({
                Chưa có quy tắc nào, mục này hiện không cộng phụ thu.
             </p>
          ) : (
-            <ul className="divide-y divide-ink-100">
-               {priceRules.map((priceRule) => (
-                  <PriceRuleRow
-                     key={priceRule.id}
-                     priceRule={priceRule}
-                     canManage={canManage}
-                     onEdit={onEdit}
-                     onChanged={onChanged}
-                  />
-               ))}
-            </ul>
+            <div className="overflow-x-auto rounded-xl ring-1 ring-ink-200">
+               <table className="w-full min-w-[760px] table-fixed text-left text-sm">
+                  <thead className="border-b border-ink-100 bg-ink-50/80 text-xs text-ink-500">
+                     <tr>
+                        <th data-align="left" scope="col" className="w-[24%] px-4 py-2.5 font-semibold">
+                           Tên quy tắc
+                        </th>
+                        <th data-align="left" scope="col" className="px-4 py-2.5 font-semibold">
+                           Điều kiện áp dụng
+                        </th>
+                        <th scope="col" className="w-[18%] px-4 py-2.5 font-semibold">
+                           Hiệu lực
+                        </th>
+                        <th scope="col" className="w-[13%] px-4 py-2.5 font-semibold">
+                           Phụ thu
+                        </th>
+                        {canManage && (
+                           <th scope="col" className="w-[20%] px-4 py-2.5 font-semibold">
+                              Thao tác
+                           </th>
+                        )}
+                     </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ink-100">
+                     {priceRules.map((priceRule) => (
+                        <PriceRuleRow
+                           key={priceRule.id}
+                           priceRule={priceRule}
+                           canManage={canManage}
+                           onEdit={onEdit}
+                           onChanged={onChanged}
+                        />
+                     ))}
+                  </tbody>
+               </table>
+            </div>
          )}
       </section>
    );

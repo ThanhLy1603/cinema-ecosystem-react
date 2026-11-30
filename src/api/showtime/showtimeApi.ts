@@ -9,6 +9,7 @@ import type {
    MovieShowtimeDates,
    PublicMovieShowtimes,
    Showtime,
+   ShowtimeBulkCreateRequest,
    ShowtimeDayCopyRequest,
    ShowtimeDuplicateRequest,
    ShowtimeRequest,
@@ -60,6 +61,15 @@ export async function cancelShowtime(showtimeId: number): Promise<Showtime> {
    const axiosResponse: AxiosResponse<ApiResponse<Showtime>> = await axiosInstance.post<ApiResponse<Showtime>>(
       `/admin/showtimes/${showtimeId}/cancel`,
    );
+   return axiosResponse.data.data;
+}
+
+export async function createShowtimesBulk(
+   showtimeBulkCreateRequest: ShowtimeBulkCreateRequest,
+): Promise<BulkShowtimeResult> {
+   const axiosResponse: AxiosResponse<ApiResponse<BulkShowtimeResult>> = await axiosInstance.post<
+      ApiResponse<BulkShowtimeResult>
+   >('/admin/showtimes/bulk', showtimeBulkCreateRequest);
    return axiosResponse.data.data;
 }
 

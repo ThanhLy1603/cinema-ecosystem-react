@@ -8,11 +8,13 @@ import SelectField, { type SelectOption } from '@/components/ui/SelectField';
 import { getErrorMessage } from '@/lib/common/apiError';
 import { PRICE_RULE_TYPES } from '@/lib/showtime/priceLabels';
 import { useAuthStore } from '@/stores/useAuthStore';
+import type { SeatType } from '@/types/cinema/cinema';
 import type { PriceRule, PriceRuleType } from '@/types/showtime/pricing';
 import PriceRuleFormPanel, { type PriceRulePanelState } from '../components/PriceRuleFormPanel';
 import PriceRuleSection from '../components/PriceRuleSection';
 import PriceSimulator from '../components/PriceSimulator';
 import SeatTypeSurchargeCard from '../components/SeatTypeSurchargeCard';
+import SeatTypeSurchargeModal from '../components/SeatTypeSurchargeModal';
 import { usePriceRuleRefresh } from '../hooks/usePriceRuleRefresh';
 import { adminPriceRuleListKey } from '../utils/queryKeys';
 
@@ -24,6 +26,7 @@ const DELETED_FILTER_OPTIONS: SelectOption[] = [
 export function PriceRuleManagementPage(): ReactElement {
    const [deletedFilter, setDeletedFilter] = useState<string>('');
    const [panelState, setPanelState] = useState<PriceRulePanelState | null>(null);
+   const [editingSeatType, setEditingSeatType] = useState<SeatType | null>(null);
    const [successMessage, setSuccessMessage] = useState<string | null>(null);
    const isAdmin: boolean = useAuthStore((authState) => authState.hasRole('ROLE_ADMIN'));
    const refreshPriceRules: () => void = usePriceRuleRefresh();
@@ -44,8 +47,18 @@ export function PriceRuleManagementPage(): ReactElement {
       setPanelState({ mode: 'edit', priceRule });
    }
 
+   function handleEditSeatType(seatType: SeatType): void {
+      setSuccessMessage(null);
+      setEditingSeatType(seatType);
+   }
+
+   function handleCloseSeatType(): void {
+      setEditingSeatType(null);
+   }
+
    function handleSaved(message: string): void {
       setPanelState(null);
+      setEditingSeatType(null);
       setSuccessMessage(message);
       refreshPriceRules();
    }
@@ -78,7 +91,7 @@ export function PriceRuleManagementPage(): ReactElement {
 
          {!isAdmin && (
             <Alert variant="info">
-               Bạn có thể xem và tính thử giá vé. Chỉ quản trị viên mới được thay đổi quy tắc giá.
+               Bạn có thể xem và tính thử giá vé. Chỉ quản trị viên mới được thay đổi quy tắc giá và phụ thu ghế.
             </Alert>
          )}
          {successMessage && <Alert variant="success">{successMessage}</Alert>}
@@ -97,7 +110,7 @@ export function PriceRuleManagementPage(): ReactElement {
          )}
 
          <PriceSimulator />
-         <SeatTypeSurchargeCard />
+         <SeatTypeSurchargeCard canManage={isAdmin} onEdit={handleEditSeatType} />
 
          {priceRulesQuery.isPending && <p className="text-sm text-ink-500">Đang tải quy tắc giá...</p>}
          {priceRulesQuery.data &&
@@ -112,6 +125,15 @@ export function PriceRuleManagementPage(): ReactElement {
                   onChanged={handleChanged}
                />
             ))}
+
+         {editingSeatType && (
+            <SeatTypeSurchargeModal
+               key={editingSeatType.id}
+               seatType={editingSeatType}
+               onSaved={handleSaved}
+               onClose={handleCloseSeatType}
+            />
+         )}
 
          {panelState && (
             <PriceRuleFormPanel
