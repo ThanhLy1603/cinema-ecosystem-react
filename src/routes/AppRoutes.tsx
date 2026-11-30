@@ -50,6 +50,7 @@ const MovieListPage = lazy(() => import('@/features/movies/pages/MovieListPage')
 const PriceRuleManagementPage = lazy(() => import('@/features/price-management/pages/PriceRuleManagementPage'));
 const ShowtimeManagementPage = lazy(() => import('@/features/showtime-management/pages/ShowtimeManagementPage'));
 const UserManagementPage = lazy(() => import('@/features/user-management/pages/UserManagementPage'));
+const PromotionManagementPage = lazy(() => import('@/features/promotion-management/pages/PromotionManagementPage'));
 
 function renderStaffComingSoonRoute(staffNavItem: StaffNavItem): ReactElement {
    return (
@@ -156,18 +157,7 @@ export function AppRoutes(): ReactElement {
                   <Route path="operations/history" element={<OperationsHistoryPage />} />
                   <Route path="operations/revenue" element={<RevenueReportPage />} />
                   <Route path="operations/exceptions" element={<BookingExceptionPage />} />
-                  <Route
-                     path="promotions"
-                     element={
-                        <ComingSoonPage
-                           title="Quản lý khuyến mãi và bắp nước"
-                           description="Chương trình khuyến mãi theo hạng thành viên và danh mục bắp nước sẽ được cập nhật tại đây."
-                           icon={Tag}
-                           backTo="/admin"
-                           backLabel="Về trang quản trị"
-                        />
-                     }
-                  />
+                  <Route path="promotions" element={<PromotionManagementPage />} />
                   <Route
                      path="community"
                      element={

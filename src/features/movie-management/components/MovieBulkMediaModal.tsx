@@ -13,7 +13,7 @@ import { useBulkMediaUpload, type BulkMediaUpload, type MediaUploadItem } from '
 import { useMovieRefresh } from '../hooks/useMovieRefresh';
 import { getCurrentMediaUrl, MEDIA_FILE_ACCEPT } from '../utils/mediaFileMatching';
 import { MOVIE_MEDIA_TARGETS_KEY } from '../utils/queryKeys';
-import FileDropZone from './FileDropZone';
+import FileDropZone from '@/components/common/FileDropZone';
 import MediaUploadRow from './MediaUploadRow';
 
 function getMatchProblem(mediaUploadItem: MediaUploadItem, mediaUploadItems: MediaUploadItem[]): string | null {

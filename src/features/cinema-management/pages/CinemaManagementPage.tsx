@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react
 import { ListChecks, Plus } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { searchAdminCinemas } from '@/api/cinema/cinemaApi';
+import SheetImportButton from '@/components/common/SheetImportButton';
 import Pagination from '@/components/common/Pagination';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
@@ -18,6 +19,7 @@ import FacilityModal from '../components/FacilityModal';
 import SeatMapModal from '../components/SeatMapModal';
 import { useCinemaRefresh } from '../hooks/useCinemaRefresh';
 import { ADMIN_CINEMA_LIST_KEY } from '../utils/queryKeys';
+import { CINEMA_IMPORT_CONFIG, HALL_IMPORT_CONFIG } from '../utils/importConfigs';
 
 const PAGE_SIZE: number = 20;
 const EMPTY_FILTERS: CinemaFilters = { search: '', city: '', status: '', deleted: '' };
@@ -82,6 +84,8 @@ export function CinemaManagementPage(): ReactElement {
                >
                   Danh mục tiện ích
                </Button>
+               {isAdmin && <SheetImportButton label="Nhập cụm rạp" sheetImportConfig={CINEMA_IMPORT_CONFIG} />}
+               <SheetImportButton label="Nhập phòng chiếu" sheetImportConfig={HALL_IMPORT_CONFIG} />
                {isAdmin && (
                   <Button
                      icon={<Plus className="size-4" aria-hidden="true" />}

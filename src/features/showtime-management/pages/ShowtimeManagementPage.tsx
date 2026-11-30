@@ -3,6 +3,7 @@ import { CalendarPlus, ChevronLeft, ChevronRight, CopyPlus, LogOut, Plus } from 
 import { useState, type ReactElement } from 'react';
 import { listAdminShowtimes } from '@/api/showtime/showtimeApi';
 import { listHalls } from '@/api/cinema/hallApi';
+import SheetImportButton from '@/components/common/SheetImportButton';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import LinkButton from '@/components/ui/LinkButton';
@@ -30,6 +31,7 @@ import ShowtimeFormPanel, { type ShowtimePanelState } from '../components/Showti
 import ShowtimeTimeline, { type AttemptedSlot } from '../components/ShowtimeTimeline';
 import { useSchedulableMovies } from '../hooks/useSchedulableMovies';
 import { useShowtimeRefresh } from '../hooks/useShowtimeRefresh';
+import { SHOWTIME_IMPORT_CONFIG } from '../utils/importConfig';
 import { adminShowtimeHallsKey, adminShowtimeListKey } from '../utils/queryKeys';
 
 interface ConflictState {
@@ -250,6 +252,7 @@ export function ShowtimeManagementPage(): ReactElement {
                   >
                      Xếp nhiều suất
                   </Button>
+                  <SheetImportButton sheetImportConfig={SHOWTIME_IMPORT_CONFIG} />
                   <Button
                      variant="secondary"
                      onClick={handleCopyDay}

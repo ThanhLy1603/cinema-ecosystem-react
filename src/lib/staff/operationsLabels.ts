@@ -31,6 +31,10 @@ export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
    PRICE_RULE_DELETED: 'Xóa quy tắc giá vé',
    PRICE_RULE_RESTORED: 'Khôi phục quy tắc giá vé',
    SEAT_SURCHARGE_CHANGED: 'Phụ thu loại ghế',
+   PROMOTION_CREATED: 'Tạo mã giảm giá',
+   PROMOTION_UPDATED: 'Sửa mã giảm giá',
+   PROMOTION_ACTIVATED: 'Bật mã giảm giá',
+   PROMOTION_DEACTIVATED: 'Tắt mã giảm giá',
 };
 
 export const SCAN_ACTION_LABELS: Record<TicketScanAction, string> = {

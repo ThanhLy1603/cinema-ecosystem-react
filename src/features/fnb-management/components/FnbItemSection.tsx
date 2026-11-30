@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react
 import { Pencil, Plus, Search, UtensilsCrossed } from 'lucide-react';
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { deleteFnbItem, restoreFnbItem, searchAdminFnbItems } from '@/api/fnb/fnbApi';
+import SheetImportButton from '@/components/common/SheetImportButton';
 import Pagination from '@/components/common/Pagination';
 import RestoreButton from '@/components/common/RestoreButton';
 import Alert from '@/components/ui/Alert';
@@ -15,6 +16,7 @@ import type { PageResponse } from '@/types/common/api';
 import type { FnbCategory, FnbItem, FnbItemSearchParams, FnbStatus } from '@/types/fnb/fnb';
 import { useFnbRefresh } from '../hooks/useFnbRefresh';
 import { adminFnbItemListKey } from '../utils/queryKeys';
+import { FNB_ITEM_IMPORT_CONFIG } from '../utils/importConfigs';
 import FnbDeleteButton from './FnbDeleteButton';
 import FnbItemFormPanel, { type FnbItemPanelState } from './FnbItemFormPanel';
 import FnbStatusBadge from './FnbStatusBadge';
@@ -145,6 +147,7 @@ export function FnbItemSection({ isAdmin }: FnbItemSectionProps): ReactElement {
             <Button variant="secondary" onClick={openCreatePanel} icon={<Plus className="size-4" aria-hidden="true" />}>
                Thêm món
             </Button>
+            <SheetImportButton sheetImportConfig={FNB_ITEM_IMPORT_CONFIG} />
          </form>
 
          {successMessage && <Alert variant="success">{successMessage}</Alert>}

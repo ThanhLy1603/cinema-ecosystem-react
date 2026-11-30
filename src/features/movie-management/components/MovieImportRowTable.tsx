@@ -3,7 +3,7 @@ import { formatReleaseDate } from '@/lib/movie/movieFormat';
 import { AGE_RATING_DESCRIPTIONS, MOVIE_STATUS_LABELS } from '@/lib/movie/movieLabels';
 import { cn } from '@/lib/common/utils';
 import type { MovieImportRow } from '@/types/movie/movieImport';
-import ImportStatusBadge from './ImportStatusBadge';
+import ImportStatusBadge from '@/components/common/ImportStatusBadge';
 
 interface MovieImportRowTableProps {
    movieImportRows: MovieImportRow[];
@@ -22,6 +22,10 @@ function describeMovie(movieImportRow: MovieImportRow): string {
    ]
       .filter(Boolean)
       .join(' · ');
+}
+
+function isSaved(movieImportRow: MovieImportRow): boolean {
+   return movieImportRow.rowStatus === 'CREATED' || movieImportRow.rowStatus === 'UPDATED';
 }
 
 export function MovieImportRowTable({ movieImportRows }: MovieImportRowTableProps): ReactElement {
@@ -51,11 +55,11 @@ export function MovieImportRowTable({ movieImportRows }: MovieImportRowTableProp
                         {movieImportRow.errors.map((errorMessage) => (
                            <p key={errorMessage}>{errorMessage}</p>
                         ))}
-                        {movieImportRow.errors.length === 0 &&
-                           movieImportRow.rowStatus !== 'DUPLICATE' &&
+                        {movieImportRow.rowStatus !== 'DUPLICATE' &&
+                           movieImportRow.rowStatus !== 'ERROR' &&
                            movieImportRow.newPersonNames.length > 0 && (
                               <p>
-                                 {movieImportRow.rowStatus === 'CREATED' ? 'Đã tạo' : 'Sẽ tạo'} nghệ sĩ mới:{' '}
+                                 {isSaved(movieImportRow) ? 'Đã tạo' : 'Sẽ tạo'} nghệ sĩ mới:{' '}
                                  <strong>{movieImportRow.newPersonNames.join(', ')}</strong>
                               </p>
                            )}

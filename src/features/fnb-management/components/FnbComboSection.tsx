@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react
 import { Pencil, Plus, Search, TriangleAlert, UtensilsCrossed } from 'lucide-react';
 import { useState, type FormEvent, type ReactElement } from 'react';
 import { deleteFnbCombo, restoreFnbCombo, searchAdminFnbCombos } from '@/api/fnb/fnbApi';
+import SheetImportButton from '@/components/common/SheetImportButton';
 import Pagination from '@/components/common/Pagination';
 import RestoreButton from '@/components/common/RestoreButton';
 import Alert from '@/components/ui/Alert';
@@ -15,6 +16,7 @@ import type { PageResponse } from '@/types/common/api';
 import type { FnbCombo, FnbComboItem, FnbComboSearchParams, FnbStatus } from '@/types/fnb/fnb';
 import { useFnbRefresh } from '../hooks/useFnbRefresh';
 import { adminFnbComboListKey } from '../utils/queryKeys';
+import { FNB_COMBO_IMPORT_CONFIG } from '../utils/importConfigs';
 import FnbComboFormPanel, { type FnbComboPanelState } from './FnbComboFormPanel';
 import FnbDeleteButton from './FnbDeleteButton';
 import FnbStatusBadge from './FnbStatusBadge';
@@ -137,6 +139,7 @@ export function FnbComboSection({ isAdmin }: FnbComboSectionProps): ReactElement
             <Button variant="secondary" onClick={openCreatePanel} icon={<Plus className="size-4" aria-hidden="true" />}>
                Thêm combo
             </Button>
+            <SheetImportButton sheetImportConfig={FNB_COMBO_IMPORT_CONFIG} />
          </form>
 
          {successMessage && <Alert variant="success">{successMessage}</Alert>}

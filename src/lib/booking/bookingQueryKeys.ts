@@ -14,6 +14,10 @@ export function pendingBookingKey(): readonly string[] {
    return ['pending-booking'];
 }
 
+export function pendingPromotionKey(): readonly string[] {
+   return ['pending-promotion'];
+}
+
 export function myBookingsKey(): readonly string[] {
    return ['my-bookings'];
 }

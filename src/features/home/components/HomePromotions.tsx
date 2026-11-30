@@ -33,48 +33,62 @@ function PromotionCard({ publicPromotion }: PromotionCardProps): ReactElement {
    }
 
    return (
-      <article className="flex h-full overflow-hidden rounded-2xl border border-brand-100 bg-white transition-all hover:shadow-xl">
-         <div className="flex w-28 shrink-0 flex-col items-center justify-center bg-brand-600 px-2 text-center text-white sm:w-32">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-brand-100">Giảm</span>
-            <span
-               className={cn(
-                  'font-extrabold leading-tight',
-                  discountLabel.length > 5 ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl',
-               )}
-            >
-               {discountLabel}
-            </span>
-         </div>
-         <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
-            <div className="space-y-1.5">
-               <h3 className="line-clamp-2 text-base font-bold leading-snug text-ink-900">{publicPromotion.title}</h3>
-               {limits.length > 0 && (
-                  <ul className="space-y-0.5 text-xs text-ink-600">
-                     {limits.map((limit) => (
-                        <li key={limit}>{limit}</li>
-                     ))}
-                  </ul>
-               )}
+      <article className="flex flex-col overflow-hidden rounded-2xl border border-brand-100 bg-white transition-all hover:shadow-xl">
+         {publicPromotion.thumbnailUrl && (
+            <img
+               src={publicPromotion.thumbnailUrl}
+               alt={`Ảnh chương trình ${publicPromotion.title}`}
+               loading="lazy"
+               className="aspect-video w-full object-cover"
+            />
+         )}
+         <div className="flex flex-1">
+            <div className="flex w-28 shrink-0 flex-col items-center justify-center bg-brand-600 px-2 text-center text-white sm:w-32">
+               <span className="text-[11px] font-bold uppercase tracking-widest text-brand-100">Giảm</span>
+               <span
+                  className={cn(
+                     'font-extrabold leading-tight',
+                     discountLabel.length > 5 ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl',
+                  )}
+               >
+                  {discountLabel}
+               </span>
             </div>
-            <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-               {publicPromotion.code ? (
-                  <button
-                     type="button"
-                     onClick={handleCopyCode}
-                     aria-label={`Sao chép mã ${publicPromotion.code}`}
-                     className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-brand-600 bg-brand-50 px-3 py-1.5 font-mono text-xs font-bold text-brand-700 transition-colors hover:bg-brand-100"
-                  >
-                     {publicPromotion.code}
-                     {isCopied ? (
-                        <Check className="size-3.5" aria-hidden="true" />
-                     ) : (
-                        <Copy className="size-3.5" aria-hidden="true" />
-                     )}
-                  </button>
-               ) : (
-                  <span className="text-xs font-semibold text-brand-700">Áp dụng tự động</span>
-               )}
-               <span className="text-[11px] font-semibold text-ink-500">{formatPromotionEndDate(publicPromotion)}</span>
+            <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
+               <div className="space-y-1.5">
+                  <h3 className="line-clamp-2 text-base font-bold leading-snug text-ink-900">
+                     {publicPromotion.title}
+                  </h3>
+                  {limits.length > 0 && (
+                     <ul className="space-y-0.5 text-xs text-ink-600">
+                        {limits.map((limit) => (
+                           <li key={limit}>{limit}</li>
+                        ))}
+                     </ul>
+                  )}
+               </div>
+               <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+                  {publicPromotion.code ? (
+                     <button
+                        type="button"
+                        onClick={handleCopyCode}
+                        aria-label={`Sao chép mã ${publicPromotion.code}`}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-brand-600 bg-brand-50 px-3 py-1.5 font-mono text-xs font-bold text-brand-700 transition-colors hover:bg-brand-100"
+                     >
+                        {publicPromotion.code}
+                        {isCopied ? (
+                           <Check className="size-3.5" aria-hidden="true" />
+                        ) : (
+                           <Copy className="size-3.5" aria-hidden="true" />
+                        )}
+                     </button>
+                  ) : (
+                     <span className="text-xs font-semibold text-brand-700">Áp dụng tự động</span>
+                  )}
+                  <span className="text-[11px] font-semibold text-ink-500">
+                     {formatPromotionEndDate(publicPromotion)}
+                  </span>
+               </div>
             </div>
          </div>
       </article>
@@ -110,9 +124,9 @@ export function HomePromotions(): ReactElement {
                </p>
             )}
             {publicPromotions.length > 0 && (
-               <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+               <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
                   {publicPromotions.map((publicPromotion, promotionIndex) => (
-                     <Reveal key={publicPromotion.id} delayMs={(promotionIndex % 3) * 90} className="h-full">
+                     <Reveal key={publicPromotion.id} delayMs={(promotionIndex % 3) * 90}>
                         <PromotionCard publicPromotion={publicPromotion} />
                      </Reveal>
                   ))}

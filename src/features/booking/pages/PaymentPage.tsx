@@ -3,6 +3,7 @@ import { ArrowLeft, CreditCard, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, type ReactElement } from 'react';
 import { Link, Navigate, useNavigate, useParams, type NavigateFunction } from 'react-router-dom';
 import { getPendingBooking } from '@/api/booking/bookingApi';
+import { getPendingPromotion } from '@/api/booking/bookingPromotionApi';
 import { createVnpayPayment } from '@/api/payment/paymentApi';
 import FullPageSpinner from '@/components/common/FullPageSpinner';
 import Alert from '@/components/ui/Alert';
@@ -13,14 +14,21 @@ import {
    getSeatSelectionPath,
    getShowtimeSelectionPath,
 } from '@/lib/booking/bookingPaths';
-import { mySeatHoldKey, pendingBookingKey, showtimeSeatMapKey } from '@/lib/booking/bookingQueryKeys';
+import {
+   mySeatHoldKey,
+   pendingBookingKey,
+   pendingPromotionKey,
+   showtimeSeatMapKey,
+} from '@/lib/booking/bookingQueryKeys';
 import { getErrorCode, getErrorMessage } from '@/lib/common/apiError';
 import { formatVnd } from '@/lib/common/currencyFormat';
 import { useBookingStore } from '@/stores/useBookingStore';
 import type { BookingDetail } from '@/types/booking/bookingDetail';
+import type { BookingPromotion } from '@/types/booking/bookingPromotion';
 import type { PaymentUrl } from '@/types/payment/payment';
 import BookingStepper from '../components/BookingStepper';
 import BookingSummaryAside, { type SummaryFnbLine, type SummarySeat } from '../components/BookingSummaryAside';
+import PromotionCodeBox from '../components/PromotionCodeBox';
 import { useHoldCountdown } from '@/lib/booking/useHoldCountdown';
 import { parsePositiveInteger } from '../utils/selectionParams';
 
@@ -43,6 +51,14 @@ export function PaymentPage(): ReactElement {
       refetchOnMount: 'always',
    });
    const pendingBooking: BookingDetail | null = pendingBookingQuery.data ?? null;
+   const pendingPromotionQuery: UseQueryResult<BookingPromotion> = useQuery<BookingPromotion>({
+      queryKey: pendingPromotionKey(),
+      queryFn: getPendingPromotion,
+      enabled: pendingBooking !== null,
+      refetchOnMount: 'always',
+   });
+   const bookingPromotion: BookingPromotion | null = pendingPromotionQuery.data ?? null;
+   const isPromotionBlocking: boolean = Boolean(bookingPromotion?.ineligibleReason);
    const remainingSeconds: number | null = useHoldCountdown(
       pendingBooking?.expiresAt ?? null,
       pendingBooking?.serverTime ?? null,
@@ -65,6 +81,12 @@ export function PaymentPage(): ReactElement {
          return;
       }
       setNotice(getErrorMessage(error));
+      void queryClient.invalidateQueries({ queryKey: pendingPromotionKey() });
+   }
+
+   function handlePromotionChanged(): void {
+      setNotice(null);
+      void queryClient.invalidateQueries({ queryKey: pendingBookingKey() });
    }
 
    const payMutation = useMutation<PaymentUrl, unknown, void>({
@@ -167,6 +189,7 @@ export function PaymentPage(): ReactElement {
          <Button
             fullWidth
             isLoading={payMutation.isPending}
+            disabled={isPromotionBlocking}
             onClick={handlePay}
             icon={<CreditCard className="size-4" />}
          >
@@ -210,6 +233,7 @@ export function PaymentPage(): ReactElement {
                      <p className="text-sm text-ink-600">QR Pay, thẻ ATM nội địa, Visa / Mastercard</p>
                   </div>
                </div>
+               <PromotionCodeBox bookingPromotion={bookingPromotion} onChanged={handlePromotionChanged} />
                <ul className="space-y-2 text-sm text-ink-600">
                   <li className="flex items-start gap-2">
                      <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
@@ -238,6 +262,7 @@ export function PaymentPage(): ReactElement {
                priceFrom={null}
                summarySeats={summarySeats}
                summaryFnbLines={summaryFnbLines}
+               discountAmount={bookingDetail.discountAmount}
                footer={footer}
                holdRemainingSeconds={remainingSeconds}
                collapsibleOnMobile

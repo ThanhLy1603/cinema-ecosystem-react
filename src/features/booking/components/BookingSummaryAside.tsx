@@ -53,6 +53,7 @@ interface BookingSummaryAsideProps {
    priceFrom: number | null;
    summarySeats: SummarySeat[] | null;
    summaryFnbLines?: SummaryFnbLine[] | null;
+   discountAmount?: number;
    actionLabel?: string;
    actionTo?: string | null;
    actionHint?: string | null;
@@ -71,6 +72,7 @@ export function BookingSummaryAside({
    priceFrom,
    summarySeats,
    summaryFnbLines = null,
+   discountAmount = 0,
    actionLabel = '',
    actionTo = null,
    actionHint = null,
@@ -119,7 +121,9 @@ export function BookingSummaryAside({
             >
                <span className="min-w-0">
                   <span className="block text-xs text-ink-500">Tổng cộng · bấm để xem chi tiết</span>
-                  <span className="text-lg font-extrabold text-brand-700">{formatVnd(ticketAmount + fnbAmount)}</span>
+                  <span className="text-lg font-extrabold text-brand-700">
+                     {formatVnd(ticketAmount + fnbAmount - discountAmount)}
+                  </span>
                </span>
                <span className="flex items-center gap-2">
                   {isHoldCounting && (
@@ -257,9 +261,17 @@ export function BookingSummaryAside({
                         <dt>Bắp nước</dt>
                         <dd>{formatVnd(fnbAmount)}</dd>
                      </div>
+                     {discountAmount > 0 && (
+                        <div className="flex items-center justify-between font-semibold text-brand-700">
+                           <dt>Giảm giá</dt>
+                           <dd>-{formatVnd(discountAmount)}</dd>
+                        </div>
+                     )}
                      <div className="flex items-center justify-between pt-1">
                         <dt className="font-semibold text-ink-900">Tổng cộng</dt>
-                        <dd className="text-lg font-extrabold text-brand-700">{formatVnd(ticketAmount + fnbAmount)}</dd>
+                        <dd className="text-lg font-extrabold text-brand-700">
+                           {formatVnd(ticketAmount + fnbAmount - discountAmount)}
+                        </dd>
                      </div>
                   </dl>
                </div>

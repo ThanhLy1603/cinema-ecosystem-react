@@ -1,11 +1,11 @@
 import { Images } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { movieImportActions } from '@/api/movie/movieImportApi';
+import ExcelImportModal from '@/components/common/ExcelImportModal';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import type { MovieImportReport } from '@/types/movie/movieImport';
 import { useMovieRefresh } from '../hooks/useMovieRefresh';
-import ExcelImportModal from './ExcelImportModal';
 import MovieImportRowTable from './MovieImportRowTable';
 
 interface MovieImportModalProps {
@@ -36,7 +36,7 @@ export function MovieImportModal({ onClose, onOpenMedia }: MovieImportModalProps
    return (
       <ExcelImportModal<MovieImportReport>
          title="Nhập phim từ Excel"
-         description="Điền phim ở sheet Phim, người tham gia ở sheet Đạo diễn và diễn viên. Dòng mẫu không được nhập."
+         description="Điền phim ở sheet Phim, người tham gia ở sheet Đạo diễn và diễn viên. Phim đã có chỉ được cập nhật khi bạn chọn."
          itemName="phim"
          maxRows={200}
          templateFilename="mau-nhap-phim.xlsx"

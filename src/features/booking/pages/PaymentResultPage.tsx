@@ -110,10 +110,10 @@ export function PaymentResultPage(): ReactElement {
             {resultView === 'REFUND_REQUIRED' && (
                <>
                   <CircleAlert className="mx-auto size-14 text-amber-600" aria-hidden="true" />
-                  <h1 className="text-2xl font-extrabold text-ink-900">Đã nhận tiền nhưng ghế không còn</h1>
+                  <h1 className="text-2xl font-extrabold text-ink-900">Đã nhận tiền nhưng chưa phát vé</h1>
                   <p className="text-ink-600">
-                     Thanh toán đến sau khi thời gian giữ ghế kết thúc và ghế đã được nhả. Chúng tôi chưa phát hành vé
-                     và sẽ hoàn tiền cho bạn. Đơn được lưu trong mục Vé của tôi.
+                     Ghế không còn được giữ hoặc đơn đã thay đổi sau khi bạn mở cổng thanh toán. Chúng tôi chưa phát
+                     hành vé và sẽ hoàn tiền cho bạn. Đơn được lưu trong mục Vé của tôi.
                   </p>
                </>
             )}

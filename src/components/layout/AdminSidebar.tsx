@@ -34,7 +34,7 @@ const ADMIN_NAV_ITEMS: ConsoleNavItem[] = [
    { label: 'Lịch sử vận hành', to: '/admin/operations/history', icon: History },
    { label: 'Báo cáo doanh thu', to: '/admin/operations/revenue', icon: ChartColumnBig },
    { label: 'Xử lý ngoại lệ', to: '/admin/operations/exceptions', icon: ShieldAlert },
-   { label: 'Khuyến mãi', to: '/admin/promotions', icon: Tag, badge: 'Sắp có' },
+   { label: 'Khuyến mãi', to: '/admin/promotions', icon: Tag },
    { label: 'Cộng đồng và blog', to: '/admin/community', icon: MessagesSquare, badge: 'Sắp có' },
 ];
 

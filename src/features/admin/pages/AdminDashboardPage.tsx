@@ -88,7 +88,7 @@ const ADMIN_MODULE_ITEMS: AdminModuleItem[] = [
       description: 'Mã giảm giá và quy tắc ưu đãi theo hạng thành viên.',
       to: '/admin/promotions',
       icon: Tag,
-      status: 'soon',
+      status: 'ready',
    },
    {
       title: 'Cộng đồng và blog',
