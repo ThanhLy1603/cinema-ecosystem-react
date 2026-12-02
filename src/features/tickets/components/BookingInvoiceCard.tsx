@@ -123,10 +123,16 @@ export function BookingInvoiceCard({ bookingDetail }: BookingInvoiceCardProps): 
                      <dt>Bắp nước</dt>
                      <dd>{formatVnd(bookingDetail.fnbAmount)}</dd>
                   </div>
-                  {bookingDetail.discountAmount > 0 && (
+                  {bookingDetail.discountAmount > bookingDetail.pointsDiscountAmount && (
                      <div className="flex justify-between text-emerald-700">
                         <dt>Giảm giá</dt>
-                        <dd>-{formatVnd(bookingDetail.discountAmount)}</dd>
+                        <dd>-{formatVnd(bookingDetail.discountAmount - bookingDetail.pointsDiscountAmount)}</dd>
+                     </div>
+                  )}
+                  {bookingDetail.pointsDiscountAmount > 0 && (
+                     <div className="flex justify-between text-emerald-700">
+                        <dt>Đổi {bookingDetail.redeemedPoints.toLocaleString('vi-VN')} điểm</dt>
+                        <dd>-{formatVnd(bookingDetail.pointsDiscountAmount)}</dd>
                      </div>
                   )}
                   <div className="flex justify-between pt-1 text-base">

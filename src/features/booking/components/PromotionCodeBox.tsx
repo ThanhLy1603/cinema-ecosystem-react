@@ -11,18 +11,27 @@ import { formatVnd } from '@/lib/common/currencyFormat';
 import type { BookingPromotion } from '@/types/booking/bookingPromotion';
 
 interface PromotionCodeBoxProps {
+   bookingId: number;
    bookingPromotion: BookingPromotion | null;
+   disabled: boolean;
    onChanged: () => void;
 }
 
-export function PromotionCodeBox({ bookingPromotion, onChanged }: PromotionCodeBoxProps): ReactElement {
+export function PromotionCodeBox({
+   bookingId,
+   bookingPromotion,
+   disabled,
+   onChanged,
+}: PromotionCodeBoxProps): ReactElement {
    const [code, setCode] = useState<string>('');
    const [codeError, setCodeError] = useState<string | undefined>(undefined);
    const queryClient: QueryClient = useQueryClient();
-   const appliedCode: string | null = bookingPromotion?.code ?? null;
+   const enteredCode: string | null = bookingPromotion?.enteredCode ?? null;
+   const isPaymentLocked: boolean = bookingPromotion?.paymentLocked ?? false;
 
    function handleChanged(changedBookingPromotion: BookingPromotion): void {
-      queryClient.setQueryData(pendingPromotionKey(), changedBookingPromotion);
+      void queryClient.cancelQueries({ queryKey: pendingPromotionKey(bookingId) });
+      queryClient.setQueryData(pendingPromotionKey(bookingId), changedBookingPromotion);
       setCode('');
       setCodeError(undefined);
       onChanged();
@@ -33,7 +42,8 @@ export function PromotionCodeBox({ bookingPromotion, onChanged }: PromotionCodeB
       unknown,
       string
    >({
-      mutationFn: (enteredCode) => applyPendingPromotion({ code: enteredCode }),
+      mutationKey: pendingPromotionKey(bookingId),
+      mutationFn: (nextCode) => applyPendingPromotion(bookingId, { code: nextCode }),
       onSuccess: handleChanged,
       onError: (error) => setCodeError(getErrorMessage(error)),
    });
@@ -42,7 +52,8 @@ export function PromotionCodeBox({ bookingPromotion, onChanged }: PromotionCodeB
       unknown,
       void
    >({
-      mutationFn: removePendingPromotion,
+      mutationKey: pendingPromotionKey(bookingId),
+      mutationFn: () => removePendingPromotion(bookingId),
       onSuccess: handleChanged,
    });
 
@@ -64,9 +75,45 @@ export function PromotionCodeBox({ bookingPromotion, onChanged }: PromotionCodeB
       <div className="space-y-3 border-t border-ink-100 pt-5">
          <h2 className="flex items-center gap-2 text-lg font-bold text-ink-900">
             <TicketPercent className="size-5 text-brand-600" aria-hidden="true" />
-            Mã giảm giá
+            Ưu đãi
          </h2>
-         {appliedCode === null ? (
+         {bookingPromotion?.title && bookingPromotion.discountAmount > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-300 bg-brand-50 p-4">
+               <div className="min-w-0">
+                  <p className="font-bold text-ink-900">{bookingPromotion.title}</p>
+                  <p className="text-sm text-ink-600">
+                     {bookingPromotion.code ? `Đã áp dụng mã ${bookingPromotion.code}` : 'Đã áp dụng tự động'}
+                  </p>
+               </div>
+               <span className="text-base font-extrabold text-brand-700">
+                  -{formatVnd(bookingPromotion.discountAmount)}
+               </span>
+            </div>
+         )}
+         {enteredCode && !isPaymentLocked && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+               <p className="min-w-0 break-all text-sm text-ink-700">
+                  Mã đã nhập <strong>{enteredCode}</strong>
+                  {bookingPromotion?.title && !bookingPromotion.code && !bookingPromotion.ineligibleReason &&
+                     ' · Đơn đang hưởng ưu đãi có mức giảm cao hơn'}
+               </p>
+               <Button
+                  variant="remove"
+                  size="sm"
+                  isLoading={removeMutation.isPending}
+                  disabled={disabled || applyMutation.isPending}
+                  icon={<X className="size-4" aria-hidden="true" />}
+                  onClick={() => removeMutation.mutate()}
+               >
+                  Gỡ mã
+               </Button>
+            </div>
+         )}
+         {bookingPromotion?.ineligibleReason && (
+            <Alert variant="info">{bookingPromotion.ineligibleReason}. Bạn vẫn có thể tiếp tục thanh toán.</Alert>
+         )}
+         {removeMutation.isError && <Alert variant="error">{getErrorMessage(removeMutation.error)}</Alert>}
+         {!isPaymentLocked && (
             <form onSubmit={handleSubmit} noValidate className="flex items-start gap-3">
                <div className="min-w-0 flex-1">
                   <TextField
@@ -76,44 +123,21 @@ export function PromotionCodeBox({ bookingPromotion, onChanged }: PromotionCodeB
                      value={code}
                      onChange={changeCode}
                      error={codeError}
-                     placeholder="Nhập mã giảm giá"
+                     placeholder={enteredCode ? 'Thử mã khác' : 'Nhập mã giảm giá'}
                      maxLength={50}
                      autoComplete="off"
+                     disabled={disabled || removeMutation.isPending}
                   />
                </div>
-               <Button type="submit" variant="secondary" isLoading={applyMutation.isPending}>
+               <Button
+                  type="submit"
+                  variant="secondary"
+                  isLoading={applyMutation.isPending}
+                  disabled={disabled || removeMutation.isPending}
+               >
                   Áp dụng
                </Button>
             </form>
-         ) : (
-            <div className="space-y-3">
-               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-dashed border-brand-400 bg-brand-50/40 p-4">
-                  <div className="min-w-0">
-                     <p className="break-all font-bold text-ink-900">{appliedCode}</p>
-                     <p className="text-sm text-ink-600">{bookingPromotion?.title}</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                     {bookingPromotion !== null && bookingPromotion.discountAmount > 0 && (
-                        <span className="text-base font-extrabold text-brand-700">
-                           -{formatVnd(bookingPromotion.discountAmount)}
-                        </span>
-                     )}
-                     <Button
-                        variant="remove"
-                        size="sm"
-                        isLoading={removeMutation.isPending}
-                        icon={<X className="size-4" aria-hidden="true" />}
-                        onClick={() => removeMutation.mutate()}
-                     >
-                        Gỡ mã
-                     </Button>
-                  </div>
-               </div>
-               {bookingPromotion?.ineligibleReason && (
-                  <Alert variant="error">{bookingPromotion.ineligibleReason}. Hãy gỡ mã để tiếp tục thanh toán.</Alert>
-               )}
-               {removeMutation.isError && <Alert variant="error">{getErrorMessage(removeMutation.error)}</Alert>}
-            </div>
          )}
       </div>
    );

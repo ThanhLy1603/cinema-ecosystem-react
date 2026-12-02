@@ -17,11 +17,14 @@ import type { PaymentResult } from '@/types/payment/payment';
 const POLL_INTERVAL_MILLISECONDS: number = 2000;
 const MAX_POLL_ATTEMPTS: number = 10;
 
-type ResultView = 'CONFIRMING' | 'PAID' | 'REFUND_REQUIRED' | 'FAILED';
+type ResultView = 'CONFIRMING' | 'PAID' | 'REFUND_REQUIRED' | 'REFUNDED' | 'FAILED';
 
 function resolveResultView(paymentResult: PaymentResult): ResultView {
    if (paymentResult.paymentStatus === 'FAILED') {
       return 'FAILED';
+   }
+   if (paymentResult.paymentStatus === 'REFUNDED') {
+      return 'REFUNDED';
    }
    if (paymentResult.paymentStatus === 'SUCCESS') {
       return paymentResult.bookingStatus === 'REFUND_REQUIRED' ? 'REFUND_REQUIRED' : 'PAID';
@@ -117,6 +120,13 @@ export function PaymentResultPage(): ReactElement {
                   </p>
                </>
             )}
+            {resultView === 'REFUNDED' && paymentResult && (
+               <>
+                  <CheckCircle2 className="mx-auto size-14 text-brand-600" aria-hidden="true" />
+                  <h1 className="text-2xl font-extrabold text-ink-900">Giao dịch đã được hoàn tiền</h1>
+                  <p className="text-ink-600">Số tiền {formatVnd(paymentResult.amount)} đã được hoàn lại cho bạn.</p>
+               </>
+            )}
             {resultView === 'FAILED' && (
                <>
                   <CircleX className="mx-auto size-14 text-danger-600" aria-hidden="true" />
@@ -138,9 +148,10 @@ export function PaymentResultPage(): ReactElement {
                {resultView === 'FAILED' && !pendingBooking && !pendingBookingQuery.isPending && (
                   <LinkButton to="/movies">Chọn lại suất chiếu</LinkButton>
                )}
-               {(resultView === 'PAID' || resultView === 'REFUND_REQUIRED' || hasGivenUpPolling) && (
-                  <LinkButton to={MY_TICKETS_PATH}>Xem vé của tôi</LinkButton>
-               )}
+               {(resultView === 'PAID' ||
+                  resultView === 'REFUND_REQUIRED' ||
+                  resultView === 'REFUNDED' ||
+                  hasGivenUpPolling) && <LinkButton to={MY_TICKETS_PATH}>Xem vé của tôi</LinkButton>}
                <LinkButton to="/" variant="secondary">
                   Về trang chủ
                </LinkButton>

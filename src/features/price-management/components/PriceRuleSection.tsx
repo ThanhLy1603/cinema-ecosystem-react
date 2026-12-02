@@ -1,20 +1,28 @@
-import { useMutation, type UseMutationResult } from '@tanstack/react-query';
+import { useMutation, useQuery, type UseMutationResult, type UseQueryResult } from '@tanstack/react-query';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
-import { deletePriceRule, restorePriceRule } from '@/api/showtime/pricingApi';
+import { deletePriceRule, listPriceRules, restorePriceRule } from '@/api/showtime/pricingApi';
 import RestoreButton from '@/components/common/RestoreButton';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
+import SelectField, { type SelectOption } from '@/components/ui/SelectField';
 import { getErrorMessage } from '@/lib/common/apiError';
 import { formatVnd } from '@/lib/common/currencyFormat';
 import { PRICE_RULE_TYPE_DESCRIPTIONS, PRICE_RULE_TYPE_LABELS } from '@/lib/showtime/priceLabels';
 import type { PriceRule, PriceRuleType } from '@/types/showtime/pricing';
 import { describeCondition, describeValidity } from '../utils/describe';
+import { adminPriceRuleListKey } from '../utils/queryKeys';
+
+const DELETED_FILTER_OPTIONS: SelectOption[] = [
+   { value: '', label: 'Chưa xóa' },
+   { value: 'true', label: 'Đã xóa' },
+];
 
 interface PriceRuleSectionProps {
    ruleType: PriceRuleType;
-   priceRules: PriceRule[];
+   deletedFilter: string;
    canManage: boolean;
+   onDeletedFilterChange: (deletedFilter: string) => void;
    onCreate: (ruleType: PriceRuleType) => void;
    onEdit: (priceRule: PriceRule) => void;
    onChanged: () => void;
@@ -97,37 +105,57 @@ function PriceRuleRow({ priceRule, canManage, onEdit, onChanged }: PriceRuleRowP
 
 export function PriceRuleSection({
    ruleType,
-   priceRules,
+   deletedFilter,
    canManage,
+   onDeletedFilterChange,
    onCreate,
    onEdit,
    onChanged,
 }: PriceRuleSectionProps): ReactElement {
+   const isShowingDeleted: boolean = canManage && deletedFilter === 'true';
+   const priceRulesQuery: UseQueryResult<PriceRule[]> = useQuery<PriceRule[]>({
+      queryKey: adminPriceRuleListKey(isShowingDeleted),
+      queryFn: () => listPriceRules(isShowingDeleted),
+   });
+   const priceRules: PriceRule[] =
+      priceRulesQuery.data?.filter((priceRule) => priceRule.ruleType === ruleType) ?? [];
+   const ruleTypeLabel: string = ruleType === 'DAY_TYPE' ? 'ngày chiếu' : PRICE_RULE_TYPE_LABELS[ruleType].toLowerCase();
+
    return (
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-card ring-1 ring-ink-200/80">
          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-               <h2 className="text-base font-bold text-ink-900">
-                  Phụ thu theo {PRICE_RULE_TYPE_LABELS[ruleType].toLowerCase()}
-               </h2>
+               <h2 className="text-base font-bold text-ink-900">Phụ thu theo {ruleTypeLabel}</h2>
                <p className="mt-1 text-sm text-ink-500">{PRICE_RULE_TYPE_DESCRIPTIONS[ruleType]}</p>
             </div>
-            {canManage && (
+            {canManage && !isShowingDeleted && (
                <Button
-                  variant="secondary"
-                  className="h-9 px-3"
                   icon={<Plus className="size-4" aria-hidden="true" />}
                   onClick={() => onCreate(ruleType)}
                >
-                  Thêm
+                  Thêm quy tắc
                </Button>
             )}
          </div>
-         {priceRules.length === 0 ? (
+         {canManage && (
+            <div className="max-w-xs">
+               <SelectField
+                  id="price-rule-deleted-filter"
+                  label="Trạng thái quy tắc"
+                  value={deletedFilter}
+                  onChange={onDeletedFilterChange}
+                  options={DELETED_FILTER_OPTIONS}
+               />
+            </div>
+         )}
+         {priceRulesQuery.isPending && <p className="text-sm text-ink-500">Đang tải quy tắc giá...</p>}
+         {priceRulesQuery.isError && <Alert variant="error">{getErrorMessage(priceRulesQuery.error)}</Alert>}
+         {priceRulesQuery.data && priceRules.length === 0 && (
             <p className="rounded-xl bg-ink-50 px-4 py-6 text-center text-sm text-ink-500">
-               Chưa có quy tắc nào, mục này hiện không cộng phụ thu.
+               {isShowingDeleted ? 'Nhóm này chưa có quy tắc đã xóa.' : 'Nhóm này chưa có quy tắc phụ thu.'}
             </p>
-         ) : (
+         )}
+         {priceRules.length > 0 && (
             <div className="overflow-x-auto rounded-xl ring-1 ring-ink-200">
                <table className="w-full min-w-[760px] table-fixed text-left text-sm">
                   <thead className="border-b border-ink-100 bg-ink-50/80 text-xs text-ink-500">

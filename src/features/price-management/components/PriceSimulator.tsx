@@ -30,6 +30,10 @@ interface SimulatorInputs {
    startTime: string;
 }
 
+interface PriceSimulatorProps {
+   isActive: boolean;
+}
+
 function buildRequest(simulatorInputs: SimulatorInputs): PriceSimulationRequest | null {
    const basePrice: number | null = parseValidMoneyInput(simulatorInputs.basePrice);
    const hasValidMoment: boolean = isValidDate(simulatorInputs.date) && isValidTimeOfDay(simulatorInputs.startTime);
@@ -43,7 +47,7 @@ function buildRequest(simulatorInputs: SimulatorInputs): PriceSimulationRequest 
    };
 }
 
-export function PriceSimulator(): ReactElement {
+export function PriceSimulator({ isActive }: PriceSimulatorProps): ReactElement {
    const [simulatorInputs, setSimulatorInputs] = useState<SimulatorInputs>({
       basePrice: '90000',
       screenType: '2D',
@@ -55,8 +59,7 @@ export function PriceSimulator(): ReactElement {
    const simulationQuery: UseQueryResult<ShowtimePrice> = useQuery<ShowtimePrice>({
       queryKey: priceSimulationRequest ? priceSimulationKey(priceSimulationRequest) : ['price-simulation', 'idle'],
       queryFn: () => simulatePrices(priceSimulationRequest as PriceSimulationRequest),
-      enabled: priceSimulationRequest !== null,
-      placeholderData: (previousShowtimePrice) => previousShowtimePrice,
+      enabled: isActive && priceSimulationRequest !== null,
    });
 
    function updateInput(fieldName: keyof SimulatorInputs, fieldValue: string): void {
@@ -64,6 +67,7 @@ export function PriceSimulator(): ReactElement {
    }
 
    const hasInvalidInput: boolean = buildRequest(simulatorInputs) === null;
+   const isDebouncing: boolean = simulatorInputs !== debouncedSimulatorInputs;
 
    return (
       <section className="space-y-5 rounded-lg bg-white p-5 shadow-card ring-1 ring-ink-200/80">
@@ -107,8 +111,10 @@ export function PriceSimulator(): ReactElement {
                error={isValidTimeOfDay(simulatorInputs.startTime) ? undefined : 'Giờ không hợp lệ'}
             />
          </div>
-         {simulationQuery.isError && <Alert variant="error">{getErrorMessage(simulationQuery.error)}</Alert>}
-         {simulationQuery.data && (
+         {!isDebouncing && simulationQuery.isError && (
+            <Alert variant="error">{getErrorMessage(simulationQuery.error)}</Alert>
+         )}
+         {!isDebouncing && simulationQuery.data && (
             <div className="space-y-2">
                <p className="text-sm font-semibold text-ink-700">
                   {isValidDate(debouncedSimulatorInputs.date) &&
@@ -117,7 +123,11 @@ export function PriceSimulator(): ReactElement {
                <ShowtimePriceTable showtimePrice={simulationQuery.data} />
             </div>
          )}
-         {simulationQuery.isPending && !hasInvalidInput && <p className="text-sm text-ink-500">Đang tính giá...</p>}
+         {!hasInvalidInput && (isDebouncing || simulationQuery.isPending) && (
+            <p role="status" className="text-sm text-ink-500">
+               Đang tính giá...
+            </p>
+         )}
       </section>
    );
 }

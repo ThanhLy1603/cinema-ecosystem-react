@@ -1,11 +1,10 @@
-import { ArrowRight } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { Link } from 'react-router-dom';
 import FnbComboCard from '@/components/common/FnbComboCard';
 import Reveal from '@/components/common/Reveal';
 import SectionBanner from '@/components/common/SectionBanner';
 import { useFnbBestSellers, type FnbBestSellerIds } from '@/lib/fnb/useFnbBestSellers';
 import type { FnbCombo } from '@/types/fnb/fnb';
+import ViewAllLink from './ViewAllLink';
 
 interface HomeCombosProps {
    fnbCombos: FnbCombo[];
@@ -36,15 +35,7 @@ export function HomeCombos({ fnbCombos }: HomeCombosProps): ReactElement | null 
                   </Reveal>
                ))}
             </div>
-            <div className="mt-8 flex justify-center">
-               <Link
-                  to="/fnb"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-brand-600 bg-white px-8 py-2 text-xs font-bold uppercase tracking-wide text-brand-700 shadow-sm transition-colors hover:bg-brand-600 hover:text-white"
-               >
-                  Xem toàn bộ thực đơn
-                  <ArrowRight className="size-4" aria-hidden="true" />
-               </Link>
-            </div>
+            <ViewAllLink to="/fnb" label="Xem toàn bộ thực đơn" />
          </div>
       </section>
    );

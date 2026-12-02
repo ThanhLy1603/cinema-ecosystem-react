@@ -54,7 +54,7 @@ export function TicketSalesPage(): ReactElement {
       gcTime: 0,
    });
    const discardMutation: UseMutationResult<void, unknown, void> = useMutation<void, unknown, void>({
-      mutationFn: cancelPendingBooking,
+      mutationFn: () => cancelPendingBooking(),
       onSuccess(): void {
          void queryClient.invalidateQueries({ queryKey: pendingBookingKey() });
       },

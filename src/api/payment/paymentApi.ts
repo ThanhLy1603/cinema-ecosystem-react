@@ -3,9 +3,9 @@ import axiosInstance from '@/api/axiosClient';
 import type { ApiResponse } from '@/types/common/api';
 import type { GatewayCallbackResult, PaymentResult, PaymentUrl, SimulatePaymentRequest } from '@/types/payment/payment';
 
-export async function createVnpayPayment(): Promise<PaymentUrl> {
+export async function createVnpayPayment(bookingId: number, finalAmount: number): Promise<PaymentUrl> {
    const axiosResponse: AxiosResponse<ApiResponse<PaymentUrl>> =
-      await axiosInstance.post<ApiResponse<PaymentUrl>>('/payments/vnpay/create');
+      await axiosInstance.post<ApiResponse<PaymentUrl>>('/payments/vnpay/create', { bookingId, finalAmount });
    return axiosResponse.data.data;
 }
 

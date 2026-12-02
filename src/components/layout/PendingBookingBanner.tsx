@@ -66,7 +66,7 @@ export function PendingBookingBanner(): ReactElement | null {
    );
 
    const cancelMutation: UseMutationResult<void, unknown, void> = useMutation<void, unknown, void>({
-      mutationFn: cancelPendingBooking,
+      mutationFn: () => cancelPendingBooking(),
       onSettled(): void {
          setConfirmingPathname(null);
          if (pendingBooking !== null) {

@@ -1,6 +1,6 @@
 import type { BookingStatus } from '@/types/booking/bookingDetail';
 
-export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED';
+export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'REFUNDED';
 
 export type SimulatedPaymentOutcome = 'SUCCESS' | 'FAILED';
 

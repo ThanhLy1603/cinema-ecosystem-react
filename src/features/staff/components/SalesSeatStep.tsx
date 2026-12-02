@@ -141,7 +141,7 @@ export function SalesSeatStep({ showtimeId, onChangeShowtime, onContinue }: Sale
       },
    });
    const changeShowtimeMutation: UseMutationResult<void, unknown, void> = useMutation<void, unknown, void>({
-      mutationFn: cancelPendingBooking,
+      mutationFn: () => cancelPendingBooking(),
       onSuccess(): void {
          refreshSeatState();
          onChangeShowtime();

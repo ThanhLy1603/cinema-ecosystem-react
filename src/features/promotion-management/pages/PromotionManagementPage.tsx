@@ -93,7 +93,7 @@ export function PromotionManagementPage(): ReactElement {
             <div>
                <h1 className="text-2xl font-bold text-ink-900">Quản lý khuyến mãi</h1>
                <p className="mt-1 text-sm text-ink-500">
-                  Tạo mã giảm giá và đặt điều kiện áp dụng. Khách nhập mã ở bước thanh toán online.
+                  Quản lý điều kiện, cách áp dụng và quyền hiển thị của từng chương trình.
                </p>
             </div>
             <div className="flex flex-wrap gap-3">

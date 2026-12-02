@@ -1,4 +1,4 @@
-import type { BookingDetail } from '@/types/booking/bookingDetail';
+import type { BookingDetail, BookingStatus } from '@/types/booking/bookingDetail';
 import type { CheckInResultCode, TicketScanAction } from '@/types/staff/checkIn';
 import type { Shift } from '@/types/staff/shift';
 import type { ReceiptPaymentMethod } from '@/types/staff/ticketSales';
@@ -6,6 +6,7 @@ import type { ReceiptPaymentMethod } from '@/types/staff/ticketSales';
 export type AuditAction =
   | 'UNDO_CHECK_IN'
   | 'REFUND_BOOKING'
+  | 'REFUND_TRANSACTION'
   | 'REISSUE_TICKET'
   | 'COUNTER_TICKET_SALE'
   | 'COUNTER_FNB_SALE'
@@ -98,6 +99,31 @@ export interface BookingException {
   refundedAmount: number | null;
   refundReason: string | null;
   refundedAt: string | null;
+}
+
+export interface RefundCase {
+  paymentId: number;
+  bookingCode: string;
+  bookingStatus: BookingStatus;
+  cinemaName: string;
+  customerName: string | null;
+  customerEmail: string | null;
+  paymentMethod: ReceiptPaymentMethod;
+  transactionRef: string;
+  gatewayTransactionNo: string | null;
+  amount: number;
+  paidAt: string | null;
+  refundedAt: string | null;
+  refundedByName: string | null;
+  refundReason: string | null;
+}
+
+export interface RefundCaseFilter {
+  resolved: boolean;
+  cinemaId?: number;
+  keyword?: string;
+  page: number;
+  size: number;
 }
 
 export interface BookingExceptionActionRequest {

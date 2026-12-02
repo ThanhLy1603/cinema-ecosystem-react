@@ -5,9 +5,11 @@ import type { MembershipTier } from '@/types/auth/auth';
 import type {
    AdminPromotion,
    DiscountType,
+   PromotionApplicationMode,
    PromotionDay,
    PromotionRequest,
    PromotionScope,
+   PromotionVisibility,
 } from '@/types/promotion/promotion';
 
 export interface PromotionFormValues {
@@ -18,6 +20,8 @@ export interface PromotionFormValues {
    maxDiscountAmount: string;
    minOrderAmount: string;
    applyScope: string;
+   applicationMode: string;
+   visibility: string;
    fromDate: string;
    toDate: string;
    usageLimit: string;
@@ -52,6 +56,8 @@ export function buildPromotionFormValues(adminPromotion: AdminPromotion | null):
          maxDiscountAmount: '',
          minOrderAmount: '',
          applyScope: 'ORDER',
+         applicationMode: 'CODE',
+         visibility: 'PUBLIC',
          fromDate: todayInVietnam(),
          toDate: '',
          usageLimit: '',
@@ -70,6 +76,8 @@ export function buildPromotionFormValues(adminPromotion: AdminPromotion | null):
       maxDiscountAmount: toOptionalText(adminPromotion.maxDiscountAmount),
       minOrderAmount: toOptionalText(adminPromotion.minOrderAmount),
       applyScope: adminPromotion.applyScope,
+      applicationMode: adminPromotion.applicationMode,
+      visibility: adminPromotion.visibility,
       fromDate: toVietnamDate(adminPromotion.startDate),
       toDate: toVietnamDate(adminPromotion.endDate),
       usageLimit: toOptionalText(adminPromotion.usageLimit),
@@ -146,6 +154,8 @@ export function validatePromotionForm(
             : undefined,
       minOrderAmount: validateOptionalMoney(promotionFormValues.minOrderAmount, 'Đơn tối thiểu'),
       applyScope: validateRequiredSelection(promotionFormValues.applyScope, 'Vui lòng chọn phần tiền được giảm'),
+      applicationMode: validateRequiredSelection(promotionFormValues.applicationMode, 'Vui lòng chọn cách áp dụng'),
+      visibility: validateRequiredSelection(promotionFormValues.visibility, 'Vui lòng chọn quyền hiển thị'),
       fromDate: isValidDate(promotionFormValues.fromDate) ? undefined : 'Vui lòng chọn ngày bắt đầu',
       toDate: validateToDate(promotionFormValues, isCreating),
       usageLimit: validateOptionalCount(promotionFormValues.usageLimit, MAX_USAGE_LIMIT),
@@ -183,6 +193,8 @@ export function buildPromotionRequest(
       maxDiscountAmount: isPercent ? parseOptionalMoney(promotionFormValues.maxDiscountAmount) : null,
       minOrderAmount: parseOptionalMoney(promotionFormValues.minOrderAmount),
       applyScope: promotionFormValues.applyScope as PromotionScope,
+      applicationMode: promotionFormValues.applicationMode as PromotionApplicationMode,
+      visibility: promotionFormValues.visibility as PromotionVisibility,
       startDate: toPeriodInstant(promotionFormValues.fromDate, '00:00:00', adminPromotion?.startDate),
       endDate: toPeriodInstant(promotionFormValues.toDate, '23:59:59', adminPromotion?.endDate),
       usageLimit: parseOptionalCount(promotionFormValues.usageLimit),

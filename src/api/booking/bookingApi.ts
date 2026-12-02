@@ -34,8 +34,8 @@ export async function getMySeatHold(showtimeId: number): Promise<SeatHold> {
    return axiosResponse.data.data;
 }
 
-export async function cancelPendingBooking(): Promise<void> {
-   await axiosInstance.delete<ApiResponse<null>>('/bookings/pending');
+export async function cancelPendingBooking(bookingId?: number): Promise<void> {
+   await axiosInstance.delete<ApiResponse<null>>('/bookings/pending', { params: { bookingId } });
 }
 
 export async function getPendingFnb(): Promise<BookingFnb> {

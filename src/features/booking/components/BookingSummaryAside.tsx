@@ -54,6 +54,7 @@ interface BookingSummaryAsideProps {
    summarySeats: SummarySeat[] | null;
    summaryFnbLines?: SummaryFnbLine[] | null;
    discountAmount?: number;
+   pointsDiscountAmount?: number;
    actionLabel?: string;
    actionTo?: string | null;
    actionHint?: string | null;
@@ -73,6 +74,7 @@ export function BookingSummaryAside({
    summarySeats,
    summaryFnbLines = null,
    discountAmount = 0,
+   pointsDiscountAmount = 0,
    actionLabel = '',
    actionTo = null,
    actionHint = null,
@@ -94,6 +96,8 @@ export function BookingSummaryAside({
       (sumAmount, summaryFnbLine) => sumAmount + summaryFnbLine.amount,
       0,
    );
+
+   const totalAmount: number = ticketAmount + fnbAmount - discountAmount - pointsDiscountAmount;
 
    const isHoldCounting: boolean = holdRemainingSeconds !== null && holdRemainingSeconds > 0;
    const isHoldWarning: boolean = isHoldCounting && (holdRemainingSeconds ?? 0) <= HOLD_WARNING_SECONDS;
@@ -121,9 +125,7 @@ export function BookingSummaryAside({
             >
                <span className="min-w-0">
                   <span className="block text-xs text-ink-500">Tổng cộng · bấm để xem chi tiết</span>
-                  <span className="text-lg font-extrabold text-brand-700">
-                     {formatVnd(ticketAmount + fnbAmount - discountAmount)}
-                  </span>
+                  <span className="text-lg font-extrabold text-brand-700">{formatVnd(totalAmount)}</span>
                </span>
                <span className="flex items-center gap-2">
                   {isHoldCounting && (
@@ -267,11 +269,15 @@ export function BookingSummaryAside({
                            <dd>-{formatVnd(discountAmount)}</dd>
                         </div>
                      )}
+                     {pointsDiscountAmount > 0 && (
+                        <div className="flex items-center justify-between font-semibold text-brand-700">
+                           <dt>Đổi điểm</dt>
+                           <dd>-{formatVnd(pointsDiscountAmount)}</dd>
+                        </div>
+                     )}
                      <div className="flex items-center justify-between pt-1">
                         <dt className="font-semibold text-ink-900">Tổng cộng</dt>
-                        <dd className="text-lg font-extrabold text-brand-700">
-                           {formatVnd(ticketAmount + fnbAmount - discountAmount)}
-                        </dd>
+                        <dd className="text-lg font-extrabold text-brand-700">{formatVnd(totalAmount)}</dd>
                      </div>
                   </dl>
                </div>

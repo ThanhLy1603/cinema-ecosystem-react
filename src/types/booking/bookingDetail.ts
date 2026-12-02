@@ -56,4 +56,6 @@ export interface BookingDetail {
   finalAmount: number;
   tickets: BookingTicket[];
   qrCodeDataUrl: string | null;
+  redeemedPoints: number;
+  pointsDiscountAmount: number;
 }

@@ -1,20 +1,38 @@
-import { useMutation, useQueryClient, type QueryClient, type UseMutationResult } from '@tanstack/react-query';
+import {
+   useMutation,
+   useQuery,
+   useQueryClient,
+   type QueryClient,
+   type UseMutationResult,
+   type UseQueryResult,
+} from '@tanstack/react-query';
 import { RotateCcw, Search, TicketCheck, Undo2 } from 'lucide-react';
 import { useState, type ReactElement } from 'react';
 import { undoCheckIn } from '@/api/staff/checkInApi';
-import { lookupBookingException, refundBooking, reissueBookingTicket } from '@/api/staff/operationsApi';
+import { getRefundCases, lookupBookingException, refundBooking, reissueBookingTicket } from '@/api/staff/operationsApi';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import TextAreaField from '@/components/ui/TextAreaField';
 import TextField from '@/components/ui/TextField';
 import { getErrorMessage } from '@/lib/common/apiError';
 import { formatVnd } from '@/lib/common/currencyFormat';
+import { cn } from '@/lib/common/utils';
 import { formatClockRange, formatDisplayDate, toVietnamDate, toVietnamTimeOfDay } from '@/lib/common/vietnamTime';
 import { PAYMENT_METHOD_LABELS } from '@/lib/staff/operationsLabels';
 import type { BookingStatus, BookingTicket } from '@/types/booking/bookingDetail';
-import type { BookingException, BookingExceptionActionRequest } from '@/types/staff/operations';
+import type { PageResponse } from '@/types/common/api';
+import type { BookingException, BookingExceptionActionRequest, RefundCase } from '@/types/staff/operations';
+import RefundCaseQueue from '../components/RefundCaseQueue';
 
 type PendingAction = 'REFUND' | 'REISSUE';
+
+type ExceptionTab = 'OUTSTANDING' | 'RESOLVED' | 'LOOKUP';
+
+const EXCEPTION_TABS: { tab: ExceptionTab; label: string }[] = [
+   { tab: 'OUTSTANDING', label: 'Cần hoàn tiền' },
+   { tab: 'RESOLVED', label: 'Đã hoàn' },
+   { tab: 'LOOKUP', label: 'Tra đơn' },
+];
 
 const STATUS_LABELS: Record<BookingStatus, string> = {
    PENDING: 'Chờ thanh toán',
@@ -27,6 +45,12 @@ const STATUS_LABELS: Record<BookingStatus, string> = {
 
 export function BookingExceptionPage(): ReactElement {
    const queryClient: QueryClient = useQueryClient();
+   const [activeTab, setActiveTab] = useState<ExceptionTab>('OUTSTANDING');
+   const outstandingCountQuery: UseQueryResult<PageResponse<RefundCase>> = useQuery<PageResponse<RefundCase>>({
+      queryKey: ['operations', 'refunds', 'outstanding-count'],
+      queryFn: () => getRefundCases({ resolved: false, page: 0, size: 1 }),
+   });
+   const outstandingCount: number = outstandingCountQuery.data?.totalElements ?? 0;
    const [codeInput, setCodeInput] = useState<string>('');
    const [bookingException, setBookingException] = useState<BookingException | null>(null);
    const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
@@ -288,42 +312,80 @@ export function BookingExceptionPage(): ReactElement {
       );
    }
 
+   function renderLookup(): ReactElement {
+      return (
+         <div className="space-y-5">
+            <div className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 ring-1 ring-ink-100">
+               <div className="min-w-0 flex-1">
+                  <TextField
+                     id="exception-code"
+                     label="Mã đơn"
+                     value={codeInput}
+                     onChange={setCodeInput}
+                     icon={Search}
+                     placeholder="Nhập mã đơn, ví dụ BK1A2B3C4D5E6F"
+                     maxLength={100}
+                  />
+               </div>
+               <Button
+                  className="h-11"
+                  disabled={codeInput.trim() === ''}
+                  isLoading={lookupMutation.isPending}
+                  onClick={handleLookup}
+               >
+                  Tra đơn
+               </Button>
+            </div>
+
+            {lookupMutation.isError && <Alert variant="error">{getErrorMessage(lookupMutation.error)}</Alert>}
+            {actionMutation.isError && <Alert variant="error">{getErrorMessage(actionMutation.error)}</Alert>}
+            {undoMutation.isError && <Alert variant="error">{getErrorMessage(undoMutation.error)}</Alert>}
+            {notice && <Alert variant="success">{notice}</Alert>}
+            {bookingException && renderBooking(bookingException)}
+         </div>
+      );
+   }
+
    return (
       <div className="space-y-5">
          <header className="space-y-1">
             <h1 className="text-2xl font-bold text-ink-900">Xử lý ngoại lệ</h1>
             <p className="mt-1 text-sm text-ink-500">
-               Tra đơn theo mã đơn rồi hoàn tác soát vé, cấp lại vé hoặc hoàn tiền. Mọi thao tác đều ghi nhật ký.
+               Hoàn tiền giao dịch không phát được vé, hoặc tra đơn để hoàn tác soát vé, cấp lại vé và hoàn tiền. Mọi
+               thao tác đều ghi nhật ký.
             </p>
          </header>
 
-         <div className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 ring-1 ring-ink-100">
-            <div className="min-w-0 flex-1">
-               <TextField
-                  id="exception-code"
-                  label="Mã đơn"
-                  value={codeInput}
-                  onChange={setCodeInput}
-                  icon={Search}
-                  placeholder="Nhập mã đơn, ví dụ BK1A2B3C4D5E6F"
-                  maxLength={100}
-               />
-            </div>
-            <Button
-               className="h-11"
-               disabled={codeInput.trim() === ''}
-               isLoading={lookupMutation.isPending}
-               onClick={handleLookup}
-            >
-               Tra đơn
-            </Button>
+         <div role="tablist" aria-label="Loại ngoại lệ" className="flex flex-wrap gap-2">
+            {EXCEPTION_TABS.map((exceptionTab) => (
+               <button
+                  key={exceptionTab.tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === exceptionTab.tab}
+                  onClick={() => setActiveTab(exceptionTab.tab)}
+                  className={cn(
+                     'flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold transition-colors',
+                     activeTab === exceptionTab.tab
+                        ? 'bg-brand-600 text-white'
+                        : 'bg-ink-100 text-ink-700 hover:bg-ink-200',
+                  )}
+               >
+                  {exceptionTab.label}
+                  {exceptionTab.tab === 'OUTSTANDING' && outstandingCount > 0 && (
+                     <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-800">
+                        {outstandingCount}
+                     </span>
+                  )}
+               </button>
+            ))}
          </div>
 
-         {lookupMutation.isError && <Alert variant="error">{getErrorMessage(lookupMutation.error)}</Alert>}
-         {actionMutation.isError && <Alert variant="error">{getErrorMessage(actionMutation.error)}</Alert>}
-         {undoMutation.isError && <Alert variant="error">{getErrorMessage(undoMutation.error)}</Alert>}
-         {notice && <Alert variant="success">{notice}</Alert>}
-         {bookingException && renderBooking(bookingException)}
+         {activeTab === 'LOOKUP' ? (
+            renderLookup()
+         ) : (
+            <RefundCaseQueue key={activeTab} isResolved={activeTab === 'RESOLVED'} />
+         )}
       </div>
    );
 }

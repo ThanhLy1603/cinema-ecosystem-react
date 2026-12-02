@@ -10,6 +10,8 @@ import type {
    OperationsFilter,
    OperationsFnbDelivery,
    OperationsScanLog,
+   RefundCase,
+   RefundCaseFilter,
    RevenueReport,
 } from '@/types/staff/operations';
 import type { Shift, ShiftReport } from '@/types/staff/shift';
@@ -93,4 +95,21 @@ export async function refundBooking(
       ApiResponse<BookingException>
    >(`${BASE_PATH}/bookings/${encodeURIComponent(bookingCode)}/refund`, bookingExceptionActionRequest);
    return axiosResponse.data.data;
+}
+
+export async function getRefundCases(refundCaseFilter: RefundCaseFilter): Promise<PageResponse<RefundCase>> {
+   const axiosResponse: AxiosResponse<ApiResponse<PageResponse<RefundCase>>> = await axiosInstance.get<
+      ApiResponse<PageResponse<RefundCase>>
+   >(`${BASE_PATH}/refunds`, { params: refundCaseFilter });
+   return axiosResponse.data.data;
+}
+
+export async function completeRefundCase(
+   paymentId: number,
+   bookingExceptionActionRequest: BookingExceptionActionRequest,
+): Promise<void> {
+   await axiosInstance.post<ApiResponse<null>>(
+      `${BASE_PATH}/refunds/${paymentId}/complete`,
+      bookingExceptionActionRequest,
+   );
 }

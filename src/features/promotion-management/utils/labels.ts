@@ -1,7 +1,12 @@
 import type { SelectOption } from '@/components/ui/SelectField';
 import { formatVnd } from '@/lib/common/currencyFormat';
-import type { MembershipTier } from '@/types/auth/auth';
-import type { AdminPromotion, PromotionDay, PromotionScope, PromotionState } from '@/types/promotion/promotion';
+import { MEMBERSHIP_TIER_LABELS, PROMOTION_DAY_LABELS, PROMOTION_SCOPE_LABELS } from '@/lib/promotion/promotionFormat';
+import type {
+   AdminPromotion,
+   PromotionApplicationMode,
+   PromotionState,
+   PromotionVisibility,
+} from '@/types/promotion/promotion';
 
 export const PROMOTION_STATE_LABELS: Record<PromotionState, string> = {
    RUNNING: 'Đang chạy',
@@ -19,26 +24,14 @@ export const PROMOTION_STATE_CLASSES: Record<PromotionState, string> = {
    DISABLED: 'bg-danger-50 text-danger-700 ring-danger-200',
 };
 
-export const PROMOTION_SCOPE_LABELS: Record<PromotionScope, string> = {
-   ORDER: 'Cả đơn',
-   TICKET: 'Tiền vé',
-   FNB: 'Bắp nước',
+export const PROMOTION_APPLICATION_MODE_LABELS: Record<PromotionApplicationMode, string> = {
+   CODE: 'Nhập mã',
+   AUTOMATIC: 'Tự áp dụng',
 };
 
-export const PROMOTION_DAY_LABELS: Record<PromotionDay, string> = {
-   MONDAY: 'Thứ 2',
-   TUESDAY: 'Thứ 3',
-   WEDNESDAY: 'Thứ 4',
-   THURSDAY: 'Thứ 5',
-   FRIDAY: 'Thứ 6',
-   SATURDAY: 'Thứ 7',
-   SUNDAY: 'Chủ nhật',
-};
-
-export const MEMBERSHIP_TIER_LABELS: Record<MembershipTier, string> = {
-   STAR: 'Star',
-   GOLD: 'Gold',
-   DIAMOND: 'Diamond',
+export const PROMOTION_VISIBILITY_LABELS: Record<PromotionVisibility, string> = {
+   PUBLIC: 'Công khai',
+   PRIVATE: 'Riêng tư',
 };
 
 export const DISCOUNT_TYPE_OPTIONS: SelectOption[] = [
@@ -50,6 +43,14 @@ export const PROMOTION_SCOPE_OPTIONS: SelectOption[] = Object.entries(PROMOTION_
    value,
    label,
 }));
+
+export const PROMOTION_APPLICATION_MODE_OPTIONS: SelectOption[] = Object.entries(
+   PROMOTION_APPLICATION_MODE_LABELS,
+).map(([value, label]) => ({ value, label }));
+
+export const PROMOTION_VISIBILITY_OPTIONS: SelectOption[] = Object.entries(PROMOTION_VISIBILITY_LABELS).map(
+   ([value, label]) => ({ value, label }),
+);
 
 export const PROMOTION_STATE_FILTER_OPTIONS: SelectOption[] = [
    { value: '', label: 'Tất cả trạng thái' },

@@ -8,11 +8,13 @@ import { getErrorMessage } from '@/lib/common/apiError';
 import { formatVnd } from '@/lib/common/currencyFormat';
 import { cn } from '@/lib/common/utils';
 import { formatDisplayDate, toVietnamDate } from '@/lib/common/vietnamTime';
+import { PROMOTION_SCOPE_LABELS } from '@/lib/promotion/promotionFormat';
 import type { AdminPromotion, PromotionStatus } from '@/types/promotion/promotion';
 import {
-   PROMOTION_SCOPE_LABELS,
+   PROMOTION_APPLICATION_MODE_LABELS,
    PROMOTION_STATE_CLASSES,
    PROMOTION_STATE_LABELS,
+   PROMOTION_VISIBILITY_LABELS,
    describeConditions,
    describeDiscount,
 } from '../utils/labels';
@@ -70,6 +72,10 @@ function PromotionRow({
             )}
             <span className="block break-all font-bold text-ink-900">{adminPromotion.code}</span>
             <span className="block text-sm text-ink-600">{adminPromotion.title}</span>
+            <span className="mt-1 block text-xs text-ink-500">
+               {PROMOTION_APPLICATION_MODE_LABELS[adminPromotion.applicationMode]} ·{' '}
+               {PROMOTION_VISIBILITY_LABELS[adminPromotion.visibility]}
+            </span>
          </th>
          <td className="px-4 py-3">
             <span className="block font-bold text-brand-700">{describeDiscount(adminPromotion)}</span>

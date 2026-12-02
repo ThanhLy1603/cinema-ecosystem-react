@@ -1,11 +1,19 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
+import {
+   useIsMutating,
+   useMutation,
+   useQuery,
+   useQueryClient,
+   type QueryClient,
+   type UseQueryResult,
+} from '@tanstack/react-query';
 import { ArrowLeft, CreditCard, ShieldCheck } from 'lucide-react';
-import { useEffect, useMemo, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { Link, Navigate, useNavigate, useParams, type NavigateFunction } from 'react-router-dom';
-import { getPendingBooking } from '@/api/booking/bookingApi';
+import { cancelPendingBooking, getPendingBooking } from '@/api/booking/bookingApi';
 import { getPendingPromotion } from '@/api/booking/bookingPromotionApi';
 import { createVnpayPayment } from '@/api/payment/paymentApi';
 import FullPageSpinner from '@/components/common/FullPageSpinner';
+import Modal from '@/components/common/Modal';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import {
@@ -28,6 +36,7 @@ import type { BookingPromotion } from '@/types/booking/bookingPromotion';
 import type { PaymentUrl } from '@/types/payment/payment';
 import BookingStepper from '../components/BookingStepper';
 import BookingSummaryAside, { type SummaryFnbLine, type SummarySeat } from '../components/BookingSummaryAside';
+import PointsRedeemBox from '../components/PointsRedeemBox';
 import PromotionCodeBox from '../components/PromotionCodeBox';
 import { useHoldCountdown } from '@/lib/booking/useHoldCountdown';
 import { parsePositiveInteger } from '../utils/selectionParams';
@@ -42,6 +51,7 @@ export function PaymentPage(): ReactElement {
    const showtimeId: number | null = parsePositiveInteger(showtimeIdParam ?? null);
    const navigate: NavigateFunction = useNavigate();
    const queryClient: QueryClient = useQueryClient();
+   const [isConfirmingCancellation, setIsConfirmingCancellation] = useState<boolean>(false);
    const selectShowtime: (showtimeId: number) => void = useBookingStore((bookingState) => bookingState.selectShowtime);
    const setNotice: (notice: string | null) => void = useBookingStore((bookingState) => bookingState.setNotice);
    const notice: string | null = useBookingStore((bookingState) => bookingState.notice);
@@ -51,14 +61,21 @@ export function PaymentPage(): ReactElement {
       refetchOnMount: 'always',
    });
    const pendingBooking: BookingDetail | null = pendingBookingQuery.data ?? null;
+   const bookingId: number = pendingBooking?.bookingId ?? 0;
+   const promotionQueryKey: readonly (string | number)[] = pendingPromotionKey(bookingId);
    const pendingPromotionQuery: UseQueryResult<BookingPromotion> = useQuery<BookingPromotion>({
-      queryKey: pendingPromotionKey(),
-      queryFn: getPendingPromotion,
+      queryKey: promotionQueryKey,
+      queryFn: () => getPendingPromotion(bookingId),
       enabled: pendingBooking !== null,
       refetchOnMount: 'always',
    });
    const bookingPromotion: BookingPromotion | null = pendingPromotionQuery.data ?? null;
-   const isPromotionBlocking: boolean = Boolean(bookingPromotion?.ineligibleReason);
+   const isPromotionChanging: boolean = useIsMutating({ mutationKey: promotionQueryKey, exact: true }) > 0;
+   const isQuoteReady: boolean =
+      bookingPromotion !== null &&
+      !pendingPromotionQuery.isFetching &&
+      !pendingPromotionQuery.isError &&
+      !pendingBookingQuery.isFetching;
    const remainingSeconds: number | null = useHoldCountdown(
       pendingBooking?.expiresAt ?? null,
       pendingBooking?.serverTime ?? null,
@@ -81,20 +98,30 @@ export function PaymentPage(): ReactElement {
          return;
       }
       setNotice(getErrorMessage(error));
-      void queryClient.invalidateQueries({ queryKey: pendingPromotionKey() });
+      void queryClient.invalidateQueries({ queryKey: promotionQueryKey });
+      void queryClient.invalidateQueries({ queryKey: pendingBookingKey() });
    }
 
    function handlePromotionChanged(): void {
       setNotice(null);
-      void queryClient.invalidateQueries({ queryKey: pendingBookingKey() });
    }
 
-   const payMutation = useMutation<PaymentUrl, unknown, void>({
-      mutationFn: createVnpayPayment,
+   const payMutation = useMutation<PaymentUrl, unknown, number>({
+      mutationFn: (finalAmount) => createVnpayPayment(bookingId, finalAmount),
       onSuccess(paymentUrl: PaymentUrl): void {
          window.location.assign(paymentUrl.paymentUrl);
       },
       onError: handlePayFailure,
+   });
+
+   const cancelMutation = useMutation<void, unknown, number>({
+      mutationFn: cancelPendingBooking,
+      onSuccess(): void {
+         setIsConfirmingCancellation(false);
+         queryClient.setQueryData(pendingBookingKey(), null);
+         void queryClient.invalidateQueries({ queryKey: pendingBookingKey() });
+         backToSeatSelection('Đã hủy đơn. Bạn có thể chọn ghế và đặt lại.');
+      },
    });
 
    useEffect((): void => {
@@ -180,8 +207,9 @@ export function PaymentPage(): ReactElement {
       );
    }
    function handlePay(): void {
+      if (!isQuoteReady || bookingPromotion === null) return;
       setNotice(null);
-      payMutation.mutate();
+      payMutation.mutate(bookingPromotion.finalAmount);
    }
 
    const footer: ReactElement = (
@@ -189,12 +217,23 @@ export function PaymentPage(): ReactElement {
          <Button
             fullWidth
             isLoading={payMutation.isPending}
-            disabled={isPromotionBlocking}
+            disabled={!isQuoteReady || isPromotionChanging || cancelMutation.isPending}
             onClick={handlePay}
             icon={<CreditCard className="size-4" />}
          >
-            Thanh toán {formatVnd(bookingDetail.finalAmount)}
+            {bookingPromotion?.paymentLocked ? 'Tiếp tục thanh toán' : 'Thanh toán'}{' '}
+            {bookingPromotion && formatVnd(bookingPromotion.finalAmount)}
          </Button>
+         {bookingPromotion?.paymentLocked && (
+            <Button
+               fullWidth
+               variant="secondary"
+               disabled={payMutation.isPending || !isQuoteReady}
+               onClick={() => setIsConfirmingCancellation(true)}
+            >
+               Hủy đơn đặt vé
+            </Button>
+         )}
          <p className="text-center text-xs text-ink-500">Bạn sẽ được chuyển sang cổng thanh toán VNPay.</p>
       </div>
    );
@@ -233,7 +272,31 @@ export function PaymentPage(): ReactElement {
                      <p className="text-sm text-ink-600">QR Pay, thẻ ATM nội địa, Visa / Mastercard</p>
                   </div>
                </div>
-               <PromotionCodeBox bookingPromotion={bookingPromotion} onChanged={handlePromotionChanged} />
+               {pendingPromotionQuery.isPending && <p className="text-sm text-ink-500">Đang tính ưu đãi...</p>}
+               {pendingPromotionQuery.isError && (
+                  <div className="space-y-2">
+                     <Alert variant="error">{getErrorMessage(pendingPromotionQuery.error)}</Alert>
+                     <Button variant="secondary" onClick={() => void pendingPromotionQuery.refetch()}>
+                        Tải lại ưu đãi
+                     </Button>
+                  </div>
+               )}
+               <PromotionCodeBox
+                  key={bookingId}
+                  bookingId={bookingId}
+                  bookingPromotion={bookingPromotion}
+                  disabled={!isQuoteReady || payMutation.isPending}
+                  onChanged={handlePromotionChanged}
+               />
+               {bookingPromotion && (
+                  <PointsRedeemBox
+                     key={`points-${bookingId}`}
+                     bookingId={bookingId}
+                     bookingPromotion={bookingPromotion}
+                     disabled={!isQuoteReady || payMutation.isPending}
+                     onChanged={handlePromotionChanged}
+                  />
+               )}
                <ul className="space-y-2 text-sm text-ink-600">
                   <li className="flex items-start gap-2">
                      <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden="true" />
@@ -262,12 +325,41 @@ export function PaymentPage(): ReactElement {
                priceFrom={null}
                summarySeats={summarySeats}
                summaryFnbLines={summaryFnbLines}
-               discountAmount={bookingDetail.discountAmount}
+               discountAmount={bookingPromotion?.discountAmount ?? 0}
+               pointsDiscountAmount={bookingPromotion?.pointsDiscountAmount ?? 0}
                footer={footer}
                holdRemainingSeconds={remainingSeconds}
                collapsibleOnMobile
             />
          </div>
+         {isConfirmingCancellation && (
+            <Modal
+               title="Hủy đơn đặt vé?"
+               onClose={() => setIsConfirmingCancellation(false)}
+               isDismissDisabled={cancelMutation.isPending}
+            >
+               <div className="space-y-4">
+                  <p className="text-sm text-ink-700">Ghế đang giữ, lượt ưu đãi và điểm đã đổi sẽ được trả lại.</p>
+                  {cancelMutation.isError && <Alert variant="error">{getErrorMessage(cancelMutation.error)}</Alert>}
+                  <div className="flex flex-wrap justify-end gap-2">
+                     <Button
+                        variant="secondary"
+                        disabled={cancelMutation.isPending}
+                        onClick={() => setIsConfirmingCancellation(false)}
+                     >
+                        Giữ đơn
+                     </Button>
+                     <Button
+                        variant="destructive"
+                        isLoading={cancelMutation.isPending}
+                        onClick={() => cancelMutation.mutate(bookingId)}
+                     >
+                        Hủy đơn
+                     </Button>
+                  </div>
+               </div>
+            </Modal>
+         )}
       </div>
    );
 }

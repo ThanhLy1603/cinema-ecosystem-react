@@ -1,4 +1,4 @@
-import { MessagesSquare, Tag } from 'lucide-react';
+import { MessagesSquare } from 'lucide-react';
 import { lazy, Suspense, type ReactElement } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ComingSoonPage from '@/components/common/ComingSoonPage';
@@ -47,6 +47,7 @@ const MovieManagementPage = lazy(() => import('@/features/movie-management/pages
 const PersonManagementPage = lazy(() => import('@/features/movie-management/pages/PersonManagementPage'));
 const MovieDetailPage = lazy(() => import('@/features/movies/pages/MovieDetailPage'));
 const MovieListPage = lazy(() => import('@/features/movies/pages/MovieListPage'));
+const PromotionListPage = lazy(() => import('@/features/promotions/pages/PromotionListPage'));
 const PriceRuleManagementPage = lazy(() => import('@/features/price-management/pages/PriceRuleManagementPage'));
 const ShowtimeManagementPage = lazy(() => import('@/features/showtime-management/pages/ShowtimeManagementPage'));
 const UserManagementPage = lazy(() => import('@/features/user-management/pages/UserManagementPage'));
@@ -96,16 +97,7 @@ export function AppRoutes(): ReactElement {
                <Route path="/about" element={<AboutPage />} />
                <Route path="/cinemas" element={<CinemaListPage />} />
                <Route path="/cinemas/:slug" element={<CinemaPublicPage />} />
-               <Route
-                  path="/promotions"
-                  element={
-                     <ComingSoonPage
-                        title="Khuyến mãi"
-                        description="Ưu đãi giảm giá và chương trình tích điểm thành viên sắp được cập nhật."
-                        icon={Tag}
-                     />
-                  }
-               />
+               <Route path="/promotions" element={<PromotionListPage />} />
                <Route
                   path="/community"
                   element={

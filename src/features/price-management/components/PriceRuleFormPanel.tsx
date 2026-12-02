@@ -29,7 +29,7 @@ export type PriceRulePanelState = { mode: 'create'; ruleType: PriceRuleType } | 
 
 interface PriceRuleFormPanelProps {
    panelState: PriceRulePanelState;
-   onSaved: (message: string) => void;
+   onSaved: (message: string, priceRule: PriceRule) => void;
    onClose: () => void;
 }
 
@@ -54,7 +54,7 @@ export function PriceRuleFormPanel({ panelState, onSaved, onClose }: PriceRuleFo
    >({
       mutationFn: (priceRuleRequest) =>
          editingPriceRule ? updatePriceRule(editingPriceRule.id, priceRuleRequest) : createPriceRule(priceRuleRequest),
-      onSuccess: () => onSaved(editingPriceRule ? 'Đã cập nhật quy tắc giá' : 'Đã thêm quy tắc giá'),
+      onSuccess: (priceRule) => onSaved(editingPriceRule ? 'Đã cập nhật quy tắc giá' : 'Đã thêm quy tắc giá', priceRule),
       onError: (error) => setPriceRuleFormErrors(getFieldErrors(error) as PriceRuleFormErrors),
    });
 

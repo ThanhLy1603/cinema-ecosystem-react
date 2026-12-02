@@ -12,15 +12,16 @@ import { getErrorCode, getErrorMessage, getFieldErrors } from '@/lib/common/apiE
 import { validateOptionalHttpsUrl } from '@/lib/common/formValidation';
 import { createMediaFieldState, getMediaUrlToValidate } from '@/lib/media/mediaField';
 import { useDeferredUpload, type DeferredUpload } from '@/lib/media/useDeferredUpload';
+import { MEMBERSHIP_TIER_LABELS, PROMOTION_DAY_LABELS } from '@/lib/promotion/promotionFormat';
 import type { MembershipTier } from '@/types/auth/auth';
 import type { CinemaOption } from '@/types/cinema/cinema';
 import type { MediaFieldState } from '@/types/media/media';
 import type { AdminPromotion, PromotionDay, PromotionRequest } from '@/types/promotion/promotion';
 import {
    DISCOUNT_TYPE_OPTIONS,
-   MEMBERSHIP_TIER_LABELS,
-   PROMOTION_DAY_LABELS,
+   PROMOTION_APPLICATION_MODE_OPTIONS,
    PROMOTION_SCOPE_OPTIONS,
+   PROMOTION_VISIBILITY_OPTIONS,
 } from '../utils/labels';
 import {
    buildPromotionFormValues,
@@ -161,13 +162,53 @@ export function PromotionFormModal({
                   </Alert>
                )}
                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                     <SelectField
+                        id="promotion-application-mode"
+                        label="Cách áp dụng"
+                        value={promotionFormValues.applicationMode}
+                        onChange={(applicationMode) => updateField('applicationMode', applicationMode)}
+                        options={PROMOTION_APPLICATION_MODE_OPTIONS}
+                        error={promotionFormErrors.applicationMode}
+                        searchable={false}
+                     />
+                     {promotionFormValues.applicationMode === 'AUTOMATIC' && (
+                        <p className="text-xs text-ink-500">
+                           Ưu đãi được xét tự động khi đơn đặt vé online đủ điều kiện.
+                        </p>
+                     )}
+                  </div>
+                  <div className="space-y-1.5">
+                     <SelectField
+                        id="promotion-visibility"
+                        label="Hiển thị"
+                        value={promotionFormValues.visibility}
+                        onChange={(visibility) => updateField('visibility', visibility)}
+                        options={PROMOTION_VISIBILITY_OPTIONS}
+                        error={promotionFormErrors.visibility}
+                        searchable={false}
+                     />
+                     {promotionFormValues.visibility === 'PRIVATE' && (
+                        <p className="text-xs text-ink-500">
+                           Ẩn khỏi trang ưu đãi và trang chủ. Cách áp dụng vẫn theo lựa chọn bên cạnh.
+                        </p>
+                     )}
+                  </div>
+               </div>
+               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <TextField
                      id="promotion-code"
                      label="Mã giảm giá"
                      value={promotionFormValues.code}
                      onChange={(code) => updateField('code', code.toUpperCase())}
                      error={promotionFormErrors.code}
-                     hint={isCodeLocked ? 'Mã đã có lượt dùng nên không đổi được' : 'Khách nhập mã này khi thanh toán'}
+                     hint={
+                        isCodeLocked
+                           ? 'Mã đã có lượt dùng nên không đổi được'
+                           : promotionFormValues.applicationMode === 'AUTOMATIC'
+                             ? 'Mã dùng để quản lý chương trình'
+                             : 'Khách nhập mã này khi thanh toán'
+                     }
                      placeholder="THUBA10"
                      maxLength={50}
                      disabled={isCodeLocked}

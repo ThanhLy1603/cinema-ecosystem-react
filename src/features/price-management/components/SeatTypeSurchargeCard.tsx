@@ -29,7 +29,7 @@ export function SeatTypeSurchargeCard({ canManage, onEdit }: SeatTypeSurchargeCa
          {seatTypesQuery.isError && <Alert variant="error">{getErrorMessage(seatTypesQuery.error)}</Alert>}
          {seatTypes.length > 0 && (
             <div className="overflow-x-auto rounded-xl ring-1 ring-ink-200">
-               <table className="w-full table-fixed text-left text-sm">
+               <table className="w-full min-w-[400px] table-fixed text-left text-sm">
                   <thead className="border-b border-ink-100 bg-ink-50/80 text-xs text-ink-500">
                      <tr>
                         <th data-align="left" scope="col" className="px-4 py-2.5 font-semibold">

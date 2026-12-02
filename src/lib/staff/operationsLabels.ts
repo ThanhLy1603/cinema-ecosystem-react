@@ -17,6 +17,7 @@ export const REVENUE_CHANNEL_LABELS: Record<RevenueChannelCode, string> = {
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
    UNDO_CHECK_IN: 'Hoàn tác soát vé',
    REFUND_BOOKING: 'Hoàn tiền đơn vé',
+   REFUND_TRANSACTION: 'Hoàn tiền giao dịch',
    REISSUE_TICKET: 'Cấp lại vé',
    COUNTER_TICKET_SALE: 'Bán vé tại quầy',
    COUNTER_FNB_SALE: 'Bán bắp nước lẻ',
