@@ -37,6 +37,7 @@ interface AdminModuleItem {
    to: string;
    icon: LucideIcon;
    status: ModuleStatus;
+   adminOnly?: boolean;
 }
 
 interface StatCardItem {
@@ -91,11 +92,12 @@ const ADMIN_MODULE_ITEMS: AdminModuleItem[] = [
       status: 'ready',
    },
    {
-      title: 'Cộng đồng và blog',
-      description: 'Bài viết điện ảnh và kiểm duyệt đánh giá, bình luận.',
+      title: 'Blog điện ảnh',
+      description: 'Soạn, xuất bản và lưu trữ bài viết điện ảnh.',
       to: '/admin/community',
       icon: MessagesSquare,
-      status: 'soon',
+      status: 'ready',
+      adminOnly: true,
    },
 ];
 
@@ -112,6 +114,9 @@ function formatCount(isPending: boolean, isError: boolean, count?: number): stri
 export function AdminDashboardPage(): ReactElement {
    const user: User | null = useAuthStore((authState) => authState.user);
    const isAdmin: boolean = useAuthStore((authState) => authState.hasRole('ROLE_ADMIN'));
+   const adminModuleItems: AdminModuleItem[] = ADMIN_MODULE_ITEMS.filter(
+      (adminModuleItem) => isAdmin || !adminModuleItem.adminOnly,
+   );
    const userSummaryQuery: UseQueryResult<PageResponse<AdminUser>> = useQuery<PageResponse<AdminUser>>({
       queryKey: ADMIN_USER_SUMMARY_KEY,
       queryFn: () => searchUsers({ page: 0, size: 1 }),
@@ -214,7 +219,7 @@ export function AdminDashboardPage(): ReactElement {
                <h2 className="text-base font-bold text-ink-900">Phân hệ quản trị</h2>
             </div>
             <ul className="divide-y divide-ink-100">
-               {ADMIN_MODULE_ITEMS.map((adminModuleItem) => (
+               {adminModuleItems.map((adminModuleItem) => (
                   <li key={adminModuleItem.to}>
                      <Link
                         to={adminModuleItem.to}

@@ -1,4 +1,4 @@
-import { ExternalLink, Play, Ticket } from 'lucide-react';
+import { ExternalLink, MessageSquare, Play, Ticket } from 'lucide-react';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import AgeRatingBadge from '@/components/common/AgeRatingBadge';
 import TrailerModal from '@/components/common/TrailerModal';
@@ -6,6 +6,7 @@ import UserAvatar from '@/components/common/UserAvatar';
 import Button from '@/components/ui/Button';
 import LinkButton from '@/components/ui/LinkButton';
 import { cn } from '@/lib/common/utils';
+import { getMovieReviewsPath } from '@/lib/community/movieReviewPath';
 import { formatDuration, formatReleaseDate } from '@/lib/movie/movieFormat';
 import { getMovieBookingPath } from '@/lib/movie/moviePath';
 import { toTrailerSource, type TrailerSource } from '@/lib/movie/trailer';
@@ -187,6 +188,14 @@ export function MovieDetailHeader({ movieDetail, children }: MovieDetailHeaderPr
                            Xem trailer
                         </a>
                      ))}
+                  <LinkButton
+                     to={getMovieReviewsPath(movieDetail.slug)}
+                     variant="secondary"
+                     className={PILL_BUTTON_CLASS_NAME}
+                     icon={<MessageSquare className="size-4" aria-hidden="true" />}
+                  >
+                     Xem đánh giá
+                  </LinkButton>
                </div>
 
                <h2 className="mt-8 text-2xl font-extrabold text-ink-900">Nội dung phim</h2>

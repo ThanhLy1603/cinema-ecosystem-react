@@ -35,7 +35,7 @@ const ADMIN_NAV_ITEMS: ConsoleNavItem[] = [
    { label: 'Báo cáo doanh thu', to: '/admin/operations/revenue', icon: ChartColumnBig },
    { label: 'Xử lý ngoại lệ', to: '/admin/operations/exceptions', icon: ShieldAlert },
    { label: 'Khuyến mãi', to: '/admin/promotions', icon: Tag },
-   { label: 'Cộng đồng và blog', to: '/admin/community', icon: MessagesSquare, badge: 'Sắp có' },
+   { label: 'Blog điện ảnh', to: '/admin/community', icon: MessagesSquare },
 ];
 
 export function AdminSidebar({ user, onNavigate, onClose }: AdminSidebarProps): ReactElement {
@@ -46,7 +46,7 @@ export function AdminSidebar({ user, onNavigate, onClose }: AdminSidebarProps): 
          homePath="/admin"
          sectionLabel="Quản lý hệ thống"
          navigationLabel="Điều hướng quản trị"
-         consoleNavItems={ADMIN_NAV_ITEMS}
+         consoleNavItems={ADMIN_NAV_ITEMS.filter((consoleNavItem) => isAdmin || consoleNavItem.to !== '/admin/community')}
          roleLabel={user ? getPrimaryRoleLabel(user) : 'Quản trị'}
          scopeLabel={isAdmin ? 'Phạm vi: Toàn hệ thống' : 'Phạm vi: Theo chi nhánh phụ trách'}
          onNavigate={onNavigate}

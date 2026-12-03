@@ -11,6 +11,7 @@ import { publicMovieDetailKey } from '@/lib/movie/movieQueryKeys';
 import type { MovieDetail } from '@/types/movie/movie';
 import AgeWarningNotice from '../components/AgeWarningNotice';
 import MovieDetailHeader from '../components/MovieDetailHeader';
+import MovieReviewSection from '../components/reviews/MovieReviewSection';
 
 export function MovieDetailPage(): ReactElement {
    const { movieSlug: movieSlugParam } = useParams<{ movieSlug: string }>();
@@ -59,6 +60,7 @@ export function MovieDetailPage(): ReactElement {
                   <AgeWarningNotice ageRating={movieDetail.rated} />
                </div>
             )}
+            <MovieReviewSection key={movieDetail.id} movieId={movieDetail.id} />
          </MovieDetailHeader>
       </article>
    );

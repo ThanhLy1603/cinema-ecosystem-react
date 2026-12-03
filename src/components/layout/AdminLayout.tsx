@@ -26,7 +26,7 @@ const ADMIN_TITLE_RULES: RouteTitleRule[] = [
    { prefix: '/admin/operations/revenue', title: 'Báo cáo doanh thu' },
    { prefix: '/admin/operations/exceptions', title: 'Xử lý ngoại lệ' },
    { prefix: '/admin/promotions', title: 'Khuyến mãi' },
-   { prefix: '/admin/community', title: 'Cộng đồng và blog' },
+   { prefix: '/admin/community', title: 'Blog điện ảnh' },
 ];
 
 function getAdminPageTitle(pathname: string): string {

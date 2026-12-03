@@ -1,4 +1,3 @@
-import { MessagesSquare } from 'lucide-react';
 import { lazy, Suspense, type ReactElement } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import ComingSoonPage from '@/components/common/ComingSoonPage';
@@ -14,6 +13,12 @@ const AdminLayout = lazy(() => import('@/components/layout/AdminLayout'));
 const StaffLayout = lazy(() => import('@/components/layout/StaffLayout'));
 const AuthLayout = lazy(() => import('@/components/layout/AuthLayout'));
 const AboutPage = lazy(() => import('@/features/about/pages/AboutPage'));
+const AdminBlogCommentsPage = lazy(() => import('@/features/community/pages/AdminBlogCommentsPage'));
+const AdminBlogEditorPage = lazy(() => import('@/features/community/pages/AdminBlogEditorPage'));
+const AdminBlogListPage = lazy(() => import('@/features/community/pages/AdminBlogListPage'));
+const BlogDetailPage = lazy(() => import('@/features/community/pages/BlogDetailPage'));
+const BlogListPage = lazy(() => import('@/features/community/pages/BlogListPage'));
+const CommunityPage = lazy(() => import('@/features/community/pages/CommunityPage'));
 const AdminDashboardPage = lazy(() => import('@/features/admin/pages/AdminDashboardPage'));
 const CheckInPage = lazy(() => import('@/features/staff/pages/CheckInPage'));
 const FnbPickupPage = lazy(() => import('@/features/staff/pages/FnbPickupPage'));
@@ -98,16 +103,9 @@ export function AppRoutes(): ReactElement {
                <Route path="/cinemas" element={<CinemaListPage />} />
                <Route path="/cinemas/:slug" element={<CinemaPublicPage />} />
                <Route path="/promotions" element={<PromotionListPage />} />
-               <Route
-                  path="/community"
-                  element={
-                     <ComingSoonPage
-                        title="Cộng đồng và Blog"
-                        description="Nơi chia sẻ đánh giá phim và bài viết điện ảnh đang được xây dựng."
-                        icon={MessagesSquare}
-                     />
-                  }
-               />
+               <Route path="/community" element={<CommunityPage />} />
+               <Route path="/community/blog" element={<BlogListPage />} />
+               <Route path="/community/blog/:slug" element={<BlogDetailPage />} />
                <Route element={<ProtectedRoute />}>
                   <Route path="/movies/:movieSlug/booking/:showtimeId/seats" element={<SeatSelectionPage />} />
                   <Route path="/movies/:movieSlug/booking/:showtimeId/fnb" element={<FnbSelectionPage />} />
@@ -150,18 +148,12 @@ export function AppRoutes(): ReactElement {
                   <Route path="operations/revenue" element={<RevenueReportPage />} />
                   <Route path="operations/exceptions" element={<BookingExceptionPage />} />
                   <Route path="promotions" element={<PromotionManagementPage />} />
-                  <Route
-                     path="community"
-                     element={
-                        <ComingSoonPage
-                           title="Quản lý cộng đồng và blog"
-                           description="Soạn bài viết điện ảnh và kiểm duyệt bình luận, đánh giá sẽ sớm có mặt."
-                           icon={MessagesSquare}
-                           backTo="/admin"
-                           backLabel="Về trang quản trị"
-                        />
-                     }
-                  />
+                  <Route element={<ProtectedRoute roles={['ROLE_ADMIN']} />}>
+                     <Route path="community" element={<AdminBlogListPage />} />
+                     <Route path="community/new" element={<AdminBlogEditorPage />} />
+                     <Route path="community/:postId" element={<AdminBlogEditorPage />} />
+                     <Route path="community/:postId/comments" element={<AdminBlogCommentsPage />} />
+                  </Route>
                   <Route path="*" element={<Navigate to="/admin" replace />} />
                </Route>
             </Route>

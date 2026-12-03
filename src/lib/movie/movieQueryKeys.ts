@@ -2,6 +2,7 @@ import type { MovieSearchParams } from '@/types/movie/movie';
 
 export const PUBLIC_MOVIES_KEY: readonly string[] = ['public-movies'];
 export const PUBLIC_GENRES_KEY: readonly string[] = ['public-movies', 'genres'];
+export const PUBLIC_MOVIE_RATINGS_KEY: readonly string[] = ['public-movies', 'ratings'];
 
 export function publicMovieListKey(movieSearchParams: MovieSearchParams): readonly (string | MovieSearchParams)[] {
    return ['public-movies', 'list', movieSearchParams];
@@ -12,5 +13,5 @@ export function publicMovieDetailKey(movieSlug: string): readonly string[] {
 }
 
 export function movieRatingSummariesKey(movieIds: number[]): readonly (string | number[])[] {
-   return ['public-movies', 'ratings', movieIds];
+   return [...PUBLIC_MOVIE_RATINGS_KEY, movieIds];
 }
