@@ -46,6 +46,7 @@ export function useAiChat(): AiChatController {
                   role: 'ASSISTANT',
                   content: aiChatReply.reply,
                   sources: aiChatReply.sources,
+                  cards: aiChatReply.cards ?? [],
                   isFailed: false,
                });
             },
@@ -71,6 +72,7 @@ export function useAiChat(): AiChatController {
          role: 'USER',
          content,
          sources: [],
+         cards: [],
          isFailed: false,
       };
       useAiChatStore.getState().appendChatMessage(userChatMessage);

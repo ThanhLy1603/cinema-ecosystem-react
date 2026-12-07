@@ -121,7 +121,7 @@ function ChatPanel({ assistantName, onClose }: ChatPanelProps): ReactElement {
                <h2 id={panelTitleId} className="truncate text-sm font-bold">
                   Trợ lý ảo {assistantName}
                </h2>
-               <p className="text-xs text-white/80">Hỏi về đặt vé, thanh toán, điểm thưởng</p>
+               <p className="text-xs text-white/80">Hỏi lịch chiếu, gợi ý ghế, đặt vé, điểm thưởng</p>
             </div>
             {hasMessages && (
                <button
@@ -147,8 +147,8 @@ function ChatPanel({ assistantName, onClose }: ChatPanelProps): ReactElement {
 
          <div ref={listRef} className="relative flex-1 space-y-4 overflow-y-auto px-4 py-4" aria-live="polite">
             <p className="max-w-[85%] rounded-2xl rounded-bl-md bg-ink-100 px-3.5 py-2.5 text-sm leading-relaxed text-ink-800">
-               Xin chào! Mình là trợ lý ảo của {assistantName}. Bạn cần hỏi gì về đặt vé, thanh toán, mã khuyến mãi hay
-               điểm thưởng?
+               Xin chào! Mình là trợ lý ảo của {assistantName}. Mình có thể tra lịch chiếu, thông tin phim, gợi ý ghế
+               đẹp và trả lời về đặt vé, thanh toán, điểm thưởng.
             </p>
             {!hasMessages && (
                <div className="flex flex-wrap gap-2">
@@ -171,6 +171,7 @@ function ChatPanel({ assistantName, onClose }: ChatPanelProps): ReactElement {
                      chatMessage={chatMessage}
                      canRetry={!aiChatController.isSending}
                      onRetry={aiChatController.retryMessage}
+                     onCardNavigate={onClose}
                   />
                ))}
             </ul>

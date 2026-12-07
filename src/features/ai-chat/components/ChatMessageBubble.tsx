@@ -3,14 +3,21 @@ import type { ReactElement } from 'react';
 import { KNOWLEDGE_CATEGORY_LABELS } from '@/lib/ai/knowledgeCategoryLabels';
 import { cn } from '@/lib/common/utils';
 import type { ChatMessage } from '@/types/ai/aiChat';
+import ChatCardList from './ChatCardList';
 
 interface ChatMessageBubbleProps {
    chatMessage: ChatMessage;
    canRetry: boolean;
    onRetry: (chatMessageId: string) => void;
+   onCardNavigate: () => void;
 }
 
-export function ChatMessageBubble({ chatMessage, canRetry, onRetry }: ChatMessageBubbleProps): ReactElement {
+export function ChatMessageBubble({
+   chatMessage,
+   canRetry,
+   onRetry,
+   onCardNavigate,
+}: ChatMessageBubbleProps): ReactElement {
    const isUser: boolean = chatMessage.role === 'USER';
 
    return (
@@ -35,6 +42,7 @@ export function ChatMessageBubble({ chatMessage, canRetry, onRetry }: ChatMessag
                Chưa gửi được, bấm để thử lại
             </button>
          )}
+         {chatMessage.cards.length > 0 && <ChatCardList aiChatCards={chatMessage.cards} onNavigate={onCardNavigate} />}
          {chatMessage.sources.length > 0 && (
             <div className="flex max-w-[85%] flex-wrap items-center gap-1.5 text-xs text-ink-500">
                <span className="inline-flex items-center gap-1 font-semibold">

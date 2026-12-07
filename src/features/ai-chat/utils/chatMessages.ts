@@ -5,10 +5,10 @@ export const MAX_QUESTION_LENGTH: number = 1000;
 const MAX_HISTORY_MESSAGES: number = 10;
 
 export const SUGGESTED_QUESTIONS: string[] = [
+   'Tối nay có phim gì?',
+   'Gợi ý 2 ghế đẹp cho suất tối nay',
    'Giữ ghế được bao lâu?',
    'Tích điểm thưởng thế nào?',
-   'Dùng điểm khi thanh toán ra sao?',
-   'Vào rạp cần đưa gì cho nhân viên?',
 ];
 
 let chatMessageSequence: number = 0;

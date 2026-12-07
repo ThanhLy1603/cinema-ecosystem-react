@@ -31,6 +31,7 @@ interface SeatGridProps {
    ariaLabel: string;
    showEmptyCells?: boolean;
    selectedSeatLabels?: ReadonlySet<string>;
+   highlightedSeatLabels?: ReadonlySet<string>;
    onCellPointerDown?: (gridCell: GridCell) => void;
    onCellPointerMove?: (gridCell: GridCell) => void;
    onPointerEnd?: () => void;
@@ -128,6 +129,7 @@ function SeatShape({ gridSeat, isSelected, showLabel, onPick }: SeatShapeProps):
 }
 
 const MIN_GRID_WIDTH: number = 520;
+const HIGHLIGHT_PADDING: number = 3;
 const MIN_TOUCH_SCALE: number = 0.6;
 
 export function SeatGrid({
@@ -137,6 +139,7 @@ export function SeatGrid({
    ariaLabel,
    showEmptyCells = false,
    selectedSeatLabels,
+   highlightedSeatLabels,
    onCellPointerDown,
    onCellPointerMove,
    onPointerEnd,
@@ -311,6 +314,24 @@ export function SeatGrid({
                   onPick={onSeatPick}
                />
             ))}
+
+            {seats
+               .filter((gridSeat) => highlightedSeatLabels?.has(getSeatLabel(gridSeat.row, gridSeat.number)) ?? false)
+               .map((gridSeat) => (
+                  <rect
+                     key={`highlight-${getSeatLabel(gridSeat.row, gridSeat.number)}`}
+                     x={getCellX(gridSeat.number) - HIGHLIGHT_PADDING}
+                     y={getCellY(getRowIndex(gridSeat.row)) - HIGHLIGHT_PADDING}
+                     width={getSeatWidth(gridSeat.span) + HIGHLIGHT_PADDING * 2}
+                     height={SEAT_CELL_HEIGHT + HIGHLIGHT_PADDING * 2}
+                     rx={10}
+                     fill="none"
+                     strokeWidth={2.5}
+                     strokeDasharray="5 3"
+                     className="pointer-events-none animate-pulse stroke-brand-500"
+                     aria-hidden="true"
+                  />
+               ))}
          </svg>
       </div>
    );
