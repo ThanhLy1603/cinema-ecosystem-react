@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { useLocation, type Location } from 'react-router-dom';
 import PageOutlet from '@/components/common/PageOutlet';
+import FloatingChatbotWidget from '@/features/ai-chat/components/FloatingChatbotWidget';
 import { useScrollToTopOnPageChange } from '@/lib/common/useScrollToTopOnPageChange';
 import Footer from './Footer';
 import Navbar from './Navbar';
@@ -20,6 +21,7 @@ export function MainLayout(): ReactElement {
          </main>
          <Footer />
          <ScrollToTopButton />
+         <FloatingChatbotWidget />
       </div>
    );
 }

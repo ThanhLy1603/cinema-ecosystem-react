@@ -87,6 +87,47 @@ export interface RevenueReport {
   shifts: Shift[];
 }
 
+export interface StatisticsTotals {
+  receivedAmount: number;
+  refundedAmount: number;
+  netAmount: number;
+  ticketsSold: number;
+  completedShowtimes: number;
+  occupiedSeats: number;
+  sellableSeats: number;
+}
+
+export interface DailySales {
+  date: string;
+  receivedAmount: number;
+  refundedAmount: number;
+  ticketsSold: number;
+}
+
+export interface CinemaStatistics {
+  cinemaId: number;
+  cinemaName: string;
+  totals: StatisticsTotals;
+}
+
+export interface MovieStatistics {
+  movieId: number;
+  movieTitle: string;
+  completedShowtimes: number;
+  occupiedSeats: number;
+  sellableSeats: number;
+}
+
+export interface StatisticsReport {
+  previousFrom: string;
+  previousTo: string;
+  current: StatisticsTotals;
+  previous: StatisticsTotals;
+  daily: DailySales[];
+  cinemas: CinemaStatistics[];
+  movies: MovieStatistics[];
+}
+
 export interface BookingException {
   booking: BookingDetail;
   salesChannel: 'ONLINE' | 'COUNTER';

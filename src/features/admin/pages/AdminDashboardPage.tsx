@@ -27,6 +27,7 @@ import type { User } from '@/types/auth/auth';
 import type { PageResponse } from '@/types/common/api';
 import type { CinemaOption } from '@/types/cinema/cinema';
 import type { Movie } from '@/types/movie/movie';
+import AdminStatistics from '../components/AdminStatistics';
 import { ADMIN_CINEMA_OPTIONS_KEY, ADMIN_MOVIE_SUMMARY_KEY, ADMIN_USER_SUMMARY_KEY } from '../utils/queryKeys';
 
 type ModuleStatus = 'ready' | 'soon';
@@ -184,7 +185,9 @@ export function AdminDashboardPage(): ReactElement {
             }
          />
 
-         <section aria-label="Số liệu chính" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+         <AdminStatistics isAdmin={isAdmin} />
+
+         <section aria-label="Thông tin hệ thống" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {statCardItems.map((statCardItem) => (
                <Link
                   key={statCardItem.to}

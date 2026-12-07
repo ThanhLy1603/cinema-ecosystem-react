@@ -13,6 +13,7 @@ import type {
    RefundCase,
    RefundCaseFilter,
    RevenueReport,
+   StatisticsReport,
 } from '@/types/staff/operations';
 import type { Shift, ShiftReport } from '@/types/staff/shift';
 
@@ -54,6 +55,17 @@ export async function getRevenueReport(cinemaId: number | undefined, from: strin
       { params: { cinemaId, from, to } },
    );
    return axiosResponse.data.data;
+}
+
+export async function getStatisticsReport(
+   cinemaId: number | undefined,
+   from: string,
+   to: string,
+): Promise<StatisticsReport> {
+   const response = await axiosInstance.get<ApiResponse<StatisticsReport>>(`${BASE_PATH}/statistics`, {
+      params: { cinemaId, from, to },
+   });
+   return response.data.data;
 }
 
 export async function getOperationsShifts(operationsFilter: OperationsFilter): Promise<PageResponse<Shift>> {

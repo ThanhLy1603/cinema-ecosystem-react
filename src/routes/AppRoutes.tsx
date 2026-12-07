@@ -19,6 +19,9 @@ const AdminBlogListPage = lazy(() => import('@/features/community/pages/AdminBlo
 const BlogDetailPage = lazy(() => import('@/features/community/pages/BlogDetailPage'));
 const BlogListPage = lazy(() => import('@/features/community/pages/BlogListPage'));
 const CommunityPage = lazy(() => import('@/features/community/pages/CommunityPage'));
+const AiKnowledgeManagementPage = lazy(
+   () => import('@/features/ai-knowledge-management/pages/AiKnowledgeManagementPage'),
+);
 const AdminDashboardPage = lazy(() => import('@/features/admin/pages/AdminDashboardPage'));
 const CheckInPage = lazy(() => import('@/features/staff/pages/CheckInPage'));
 const FnbPickupPage = lazy(() => import('@/features/staff/pages/FnbPickupPage'));
@@ -153,6 +156,7 @@ export function AppRoutes(): ReactElement {
                      <Route path="community/new" element={<AdminBlogEditorPage />} />
                      <Route path="community/:postId" element={<AdminBlogEditorPage />} />
                      <Route path="community/:postId/comments" element={<AdminBlogCommentsPage />} />
+                     <Route path="ai-knowledge" element={<AiKnowledgeManagementPage />} />
                   </Route>
                   <Route path="*" element={<Navigate to="/admin" replace />} />
                </Route>

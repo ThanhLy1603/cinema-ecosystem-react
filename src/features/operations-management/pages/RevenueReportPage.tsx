@@ -1,12 +1,13 @@
 import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState, type ReactElement } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getOperationsShiftReport, getRevenueReport } from '@/api/staff/operationsApi';
 import ShiftReportView from '@/components/common/ShiftReportView';
 import Alert from '@/components/ui/Alert';
 import Button from '@/components/ui/Button';
 import { getErrorMessage } from '@/lib/common/apiError';
 import { formatVnd } from '@/lib/common/currencyFormat';
-import { formatDisplayDate, toVietnamDate, toVietnamTimeOfDay } from '@/lib/common/vietnamTime';
+import { formatDisplayDate, isValidDate, todayInVietnam, toVietnamDate, toVietnamTimeOfDay } from '@/lib/common/vietnamTime';
 import { useCinemaOptions } from '@/lib/cinema/useCinemaOptions';
 import { REVENUE_CHANNEL_LABELS } from '@/lib/staff/operationsLabels';
 import type { RevenueChannel, RevenueReport, StaffRevenue } from '@/types/staff/operations';
@@ -19,7 +20,19 @@ function formatInstant(isoInstant: string): string {
 }
 
 export function RevenueReportPage(): ReactElement {
-   const [operationsFilterState, setOperationsFilterState] = useState<OperationsFilterState>(createDefaultFilterState);
+   const [searchParams] = useSearchParams();
+   const [operationsFilterState, setOperationsFilterState] = useState<OperationsFilterState>(() => {
+      const defaults: OperationsFilterState = createDefaultFilterState();
+      const from: string = searchParams.get('from') ?? '';
+      const to: string = searchParams.get('to') ?? '';
+      const cinemaId: string = searchParams.get('cinemaId') ?? '';
+      const hasValidDates: boolean = isValidDate(from) && isValidDate(to) && from <= to && to <= todayInVietnam();
+      return {
+         ...defaults,
+         cinemaId: /^[1-9]\d*$/.test(cinemaId) && Number.isSafeInteger(Number(cinemaId)) ? cinemaId : '',
+         ...(hasValidDates && { from, to }),
+      };
+   });
    const [viewedShiftId, setViewedShiftId] = useState<number | null>(null);
    const cinemaOptionsQuery = useCinemaOptions();
    const isRangeValid: boolean =
@@ -133,7 +146,7 @@ export function RevenueReportPage(): ReactElement {
          <header className="space-y-1">
             <h1 className="text-2xl font-bold text-ink-900">Báo cáo doanh thu</h1>
             <p className="mt-1 text-sm text-ink-500">
-               Doanh thu theo kênh bán, theo nhân viên và theo ca. Đơn đã hoàn tiền không được tính.
+               Doanh thu theo kênh bán, theo nhân viên và theo ca. Tổng doanh thu loại các đơn đã hoàn hoặc chờ hoàn.
             </p>
          </header>
          <OperationsFilterBar
