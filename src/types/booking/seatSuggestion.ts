@@ -33,3 +33,17 @@ export interface SeatSuggestion {
   hallSeatTypeCodes: string[];
   options: SeatSuggestionOption[];
 }
+
+export interface SeatHoldProposal {
+  showtimeId: number;
+  movieId: number;
+  movieSlug: string;
+  movieTitle: string;
+  posterUrl: string | null;
+  cinemaName: string;
+  hallName: string;
+  screenType: ScreenType;
+  startTime: string;
+  seats: SuggestedSeat[];
+  totalPrice: number;
+}

@@ -1,6 +1,6 @@
 import type { AxiosResponse } from 'axios';
 import axiosInstance from '@/api/axiosClient';
-import type { AiChatReply, AiChatRequest, AiStatus } from '@/types/ai/aiChat';
+import type { AiChatReply, AiChatRequest, AiChatSession, AiChatMessage, AiStatus } from '@/types/ai/aiChat';
 import type { ApiResponse } from '@/types/common/api';
 
 export async function getAiStatus(): Promise<AiStatus> {
@@ -15,4 +15,21 @@ export async function sendAiChatMessage(aiChatRequest: AiChatRequest): Promise<A
       aiChatRequest,
    );
    return axiosResponse.data.data;
+}
+
+export async function listAiChatSessions(): Promise<AiChatSession[]> {
+   const axiosResponse: AxiosResponse<ApiResponse<AiChatSession[]>> =
+      await axiosInstance.get<ApiResponse<AiChatSession[]>>('/ai/sessions');
+   return axiosResponse.data.data;
+}
+
+export async function getAiChatSessionMessages(sessionId: number): Promise<AiChatMessage[]> {
+   const axiosResponse: AxiosResponse<ApiResponse<AiChatMessage[]>> = await axiosInstance.get<
+      ApiResponse<AiChatMessage[]>
+   >(`/ai/sessions/${sessionId}/messages`);
+   return axiosResponse.data.data;
+}
+
+export async function deleteAiChatSession(sessionId: number): Promise<void> {
+   await axiosInstance.delete<ApiResponse<null>>(`/ai/sessions/${sessionId}`);
 }

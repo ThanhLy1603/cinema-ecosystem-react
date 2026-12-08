@@ -1,6 +1,8 @@
 import type { ReactElement } from 'react';
 import type { AiChatCard } from '@/types/ai/aiChat';
 import MovieInfoCard from './MovieInfoCard';
+import MyTicketsCard from './MyTicketsCard';
+import SeatHoldProposalCard from './SeatHoldProposalCard';
 import SeatSuggestionCard from './SeatSuggestionCard';
 import ShowtimeListCard from './ShowtimeListCard';
 
@@ -17,6 +19,10 @@ function renderChatCard(aiChatCard: AiChatCard, onNavigate: () => void): ReactEl
          return <MovieInfoCard aiMovieCard={aiChatCard} onNavigate={onNavigate} />;
       case 'SEAT_SUGGESTION':
          return <SeatSuggestionCard aiSeatSuggestionCard={aiChatCard} onNavigate={onNavigate} />;
+      case 'SEAT_HOLD_PROPOSAL':
+         return <SeatHoldProposalCard aiSeatHoldProposalCard={aiChatCard} onNavigate={onNavigate} />;
+      case 'MY_TICKETS':
+         return <MyTicketsCard aiMyTicketsCard={aiChatCard} onNavigate={onNavigate} />;
    }
 }
 
@@ -28,6 +34,10 @@ function getChatCardKey(aiChatCard: AiChatCard, cardIndex: number): string {
          return `movie-${aiChatCard.movie.id}`;
       case 'SEAT_SUGGESTION':
          return `seats-${aiChatCard.suggestion.showtimeId}-${cardIndex}`;
+      case 'SEAT_HOLD_PROPOSAL':
+         return `hold-${aiChatCard.proposal.showtimeId}-${aiChatCard.proposal.seats.map((suggestedSeat) => suggestedSeat.id).join('-')}`;
+      case 'MY_TICKETS':
+         return `my-tickets-${cardIndex}`;
    }
 }
 
