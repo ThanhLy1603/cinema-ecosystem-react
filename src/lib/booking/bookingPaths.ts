@@ -2,6 +2,12 @@ export function getSeatSelectionPath(movieSlug: string, showtimeId: number): str
    return `/movies/${movieSlug}/booking/${showtimeId}/seats`;
 }
 
+export const SUGGESTED_SEATS_PARAM: string = 'suggestedSeats';
+
+export function getSuggestedSeatSelectionPath(movieSlug: string, showtimeId: number, seatIds: number[]): string {
+   return `${getSeatSelectionPath(movieSlug, showtimeId)}?${SUGGESTED_SEATS_PARAM}=${seatIds.join(',')}`;
+}
+
 export function getFnbSelectionPath(movieSlug: string, showtimeId: number): string {
    return `/movies/${movieSlug}/booking/${showtimeId}/fnb`;
 }

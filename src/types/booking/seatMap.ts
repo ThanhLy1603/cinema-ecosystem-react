@@ -19,6 +19,7 @@ export interface ShowtimeSeatMap {
   movieSlug: string;
   movieTitle: string;
   posterUrl: string | null;
+  trailerUrl: string | null;
   rated: AgeRating;
   durationMinutes: number;
   cinemaId: number;

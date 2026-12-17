@@ -59,7 +59,7 @@ export function FnbComboCard({ fnbCombo, isBestSeller = false }: FnbComboCardPro
                   </li>
                ))}
             </ul>
-            <div className="mt-auto flex items-end justify-between gap-3 pt-2">
+            <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-ink-100 pt-3">
                <div className="space-y-1">
                   <p className="flex items-baseline gap-2">
                      <span className="text-xl font-extrabold text-brand-700">{formatVnd(fnbCombo.price)}</span>
@@ -83,7 +83,7 @@ export function FnbComboCard({ fnbCombo, isBestSeller = false }: FnbComboCardPro
                      to="/movies"
                      size="sm"
                      title="Chọn phim và suất chiếu, bắp nước được thêm ở bước 3 khi đặt vé"
-                     className="shrink-0 rounded-full px-4 text-xs font-bold uppercase"
+                     className="ml-auto shrink-0 rounded-full px-4 text-xs font-bold uppercase"
                   >
                      Đặt kèm vé
                   </LinkButton>

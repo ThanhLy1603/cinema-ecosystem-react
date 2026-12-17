@@ -1,5 +1,7 @@
 export type ReviewReactionType = 'LIKE' | 'DISLIKE';
 
+export type ReviewSort = 'NEWEST' | 'HELPFUL' | 'HIGHEST' | 'LOWEST';
+
 export interface MovieReviewRequest {
   rating: number;
   content: string;
@@ -25,6 +27,7 @@ export interface MovieReviewResponse {
   ownReview: boolean;
   createdAt?: string | null;
   reactions: ReviewReactionResponse;
+  commentCount: number;
 }
 
 export interface RecentMovieReviewResponse {
@@ -32,4 +35,26 @@ export interface RecentMovieReviewResponse {
   movieTitle: string;
   movieSlug: string;
   moviePosterUrl?: string | null;
+}
+
+export interface RatingCountResponse {
+  rating: number;
+  count: number;
+}
+
+export interface MovieReviewSummaryResponse {
+  movieId: number;
+  averageRating: number;
+  reviewCount: number;
+  verifiedCount: number;
+  ratingCounts: RatingCountResponse[];
+}
+
+export interface ReviewedMovieResponse {
+  movieId: number;
+  title: string;
+  slug: string;
+  posterUrl?: string | null;
+  averageRating: number;
+  reviewCount: number;
 }

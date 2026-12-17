@@ -1,3 +1,4 @@
+import { TicketPercent } from 'lucide-react';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 import { getPublicPromotions } from '@/api/promotion/promotionApi';
@@ -19,7 +20,9 @@ export function PromotionListPage(): ReactElement {
    return (
       <>
          <PageBanner
+            eyebrow="Săn ưu đãi"
             title="Ưu đãi và khuyến mãi"
+            icon={TicketPercent}
             description="Xem mức giảm, điều kiện và cụm rạp áp dụng trước khi đặt vé."
          />
          <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-12">

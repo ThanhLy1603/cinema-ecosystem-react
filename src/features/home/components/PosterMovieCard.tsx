@@ -1,4 +1,4 @@
-import { Clapperboard, Clock } from 'lucide-react';
+import { Clapperboard, Clock, Info, Ticket } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import AgeRatingBadge from '@/components/common/AgeRatingBadge';
@@ -34,8 +34,15 @@ export function PosterMovieCard({ movie }: PosterMovieCardProps): ReactElement {
                   <Clapperboard className="size-12" aria-hidden="true" />
                </span>
             )}
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-3 pt-10 text-center text-xs font-bold uppercase tracking-wide text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-               {isComingSoon ? 'Xem chi tiết' : 'Mua vé ngay'}
+            <span className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/80 via-black/20 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+               <span className="inline-flex translate-y-3 items-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-white shadow-glow transition-transform duration-300 group-hover:translate-y-0">
+                  {isComingSoon ? (
+                     <Info className="size-4" aria-hidden="true" />
+                  ) : (
+                     <Ticket className="size-4" aria-hidden="true" />
+                  )}
+                  {isComingSoon ? 'Xem chi tiết' : 'Mua vé ngay'}
+               </span>
             </span>
          </Link>
 
@@ -57,7 +64,7 @@ export function PosterMovieCard({ movie }: PosterMovieCardProps): ReactElement {
                   )}
                </p>
             </div>
-            {genreNames !== '' && <p className="line-clamp-1 text-xs text-ink-500">Thể loại phim: {genreNames}</p>}
+            {genreNames !== '' && <p className="line-clamp-1 text-xs text-ink-500">{genreNames}</p>}
          </div>
       </article>
    );

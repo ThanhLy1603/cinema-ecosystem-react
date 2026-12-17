@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Info, ShieldCheck, Tags, Ticket } from 'lucide-react';
 import {
    useCallback,
    useEffect,
@@ -25,7 +25,9 @@ interface DragStart {
    startY: number;
 }
 
-const HERO_BUTTON_CLASS_NAME: string = 'h-12 rounded-full px-8 text-sm font-bold uppercase tracking-wide';
+const HERO_BUTTON_CLASS_NAME: string = 'h-12 gap-2 rounded-full px-7 text-sm font-bold uppercase tracking-wide';
+const HERO_META_CLASS_NAME: string =
+   'inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 shadow-sm ring-1 ring-ink-200/70 backdrop-blur';
 const ARROW_BUTTON_CLASS_NAME: string =
    'absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink-900 shadow-md transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 sm:grid';
 const SLIDE_INTERVAL_MILLISECONDS: number = 6000;
@@ -176,11 +178,7 @@ export function HomeHero({ movies }: HomeHeroProps): ReactElement | null {
    }
 
    const genreNames: string = activeMovie.genres.map((genre) => genre.name).join(', ');
-   const metaParts: string[] = [
-      AGE_RATING_DESCRIPTIONS[activeMovie.rated],
-      formatCompactDuration(activeMovie.durationMinutes),
-      ...(genreNames === '' ? [] : [genreNames]),
-   ];
+   const isComingSoon: boolean = activeMovie.status === 'COMING_SOON';
 
    return (
       <section
@@ -232,6 +230,7 @@ export function HomeHero({ movies }: HomeHeroProps): ReactElement | null {
             })}
             <div className="pointer-events-none absolute inset-y-0 left-0 w-full bg-gradient-to-r from-white/95 via-white/60 to-transparent sm:w-3/5" />
             <div className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-white/70 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-white/90 via-white/50 to-transparent sm:hidden" />
          </div>
 
          {hasMultipleSlides && (
@@ -252,7 +251,7 @@ export function HomeHero({ movies }: HomeHeroProps): ReactElement | null {
                >
                   <ChevronRight className="size-5" aria-hidden="true" />
                </button>
-               <div className="absolute inset-x-0 bottom-6 z-10 flex items-center justify-center gap-2">
+               <div className="absolute inset-x-0 bottom-6 z-10 flex items-center justify-center gap-2 lg:hidden">
                   {movies.map((movie, movieIndex) => (
                      <button
                         key={movie.id}
@@ -276,10 +275,32 @@ export function HomeHero({ movies }: HomeHeroProps): ReactElement | null {
             key={activeMovie.id}
             className="absolute inset-x-0 bottom-0 z-10 mx-auto max-w-7xl animate-fade-in px-6 pb-20 sm:px-10 sm:pb-24 lg:px-14"
          >
-            <h1 className="max-w-xl text-4xl font-extrabold uppercase leading-[1.02] tracking-tight text-ink-900 sm:text-6xl lg:text-7xl">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/85 px-3 py-1 text-xs font-bold uppercase tracking-widest text-brand-700 shadow-sm ring-1 ring-brand-200 backdrop-blur">
+               <span className="relative flex size-2" aria-hidden="true">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-400 opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-brand-600" />
+               </span>
+               {isComingSoon ? 'Sắp khởi chiếu' : 'Đang chiếu tại rạp'}
+            </p>
+            <h1 className="max-w-xl text-4xl font-extrabold uppercase leading-[1.02] tracking-tight text-ink-900 drop-shadow-[0_2px_12px_rgb(255_255_255/0.6)] sm:text-6xl lg:text-7xl">
                {activeMovie.title}
             </h1>
-            <p className="mt-4 text-sm text-ink-700">{metaParts.join('  |  ')}</p>
+            <ul className="mt-5 flex max-w-xl flex-wrap gap-2 text-xs font-semibold text-ink-800 sm:text-sm">
+               <li className={HERO_META_CLASS_NAME}>
+                  <ShieldCheck className="size-4 text-brand-600" aria-hidden="true" />
+                  {AGE_RATING_DESCRIPTIONS[activeMovie.rated]}
+               </li>
+               <li className={HERO_META_CLASS_NAME}>
+                  <Clock className="size-4 text-brand-600" aria-hidden="true" />
+                  {formatCompactDuration(activeMovie.durationMinutes)}
+               </li>
+               {genreNames !== '' && (
+                  <li className={cn(HERO_META_CLASS_NAME, 'max-w-full')}>
+                     <Tags className="size-4 shrink-0 text-brand-600" aria-hidden="true" />
+                     <span className="truncate">{genreNames}</span>
+                  </li>
+               )}
+            </ul>
             <div className="mt-6 flex flex-wrap items-center gap-3">
                {activeMovie.status !== 'ENDED' && (
                   <LinkButton
@@ -290,6 +311,7 @@ export function HomeHero({ movies }: HomeHeroProps): ReactElement | null {
                         'bg-[#0cf26a] text-ink-900 shadow-[0_10px_26px_-8px_rgb(12_242_106/0.75)] hover:bg-[#35ff86] hover:text-ink-900',
                      )}
                   >
+                     <Ticket className="size-4" aria-hidden="true" />
                      Mua vé ngay
                   </LinkButton>
                )}
@@ -301,10 +323,46 @@ export function HomeHero({ movies }: HomeHeroProps): ReactElement | null {
                      'border border-ink-900 bg-white/40 text-ink-900 hover:bg-white hover:text-ink-900',
                   )}
                >
+                  <Info className="size-4" aria-hidden="true" />
                   Thông tin chi tiết
                </LinkButton>
             </div>
          </div>
+
+         {hasMultipleSlides && (
+            <div className="absolute bottom-10 right-14 z-10 hidden items-end gap-3 lg:flex">
+               {movies.map((movie, movieIndex) => {
+                  const thumbnailUrl: string | null = movie.posterUrl ?? movie.bannerUrl;
+                  const isActive: boolean = movieIndex === safeActiveIndex;
+                  return (
+                     <button
+                        key={movie.id}
+                        type="button"
+                        onClick={() => setActiveIndex(movieIndex)}
+                        aria-label={`Xem phim ${movie.title}`}
+                        aria-current={isActive}
+                        className={cn(
+                           'relative aspect-[2/3] overflow-hidden rounded-xl bg-ink-100 shadow-lg transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-300',
+                           isActive
+                              ? 'w-20 ring-4 ring-white'
+                              : 'w-14 opacity-70 ring-2 ring-white/60 hover:opacity-100',
+                        )}
+                     >
+                        {thumbnailUrl && (
+                           <img src={thumbnailUrl} alt="" draggable={false} className="size-full object-cover" />
+                        )}
+                        {isActive && !isPaused && !isDragging && (
+                           <span
+                              key={safeActiveIndex}
+                              aria-hidden="true"
+                              className="absolute inset-x-0 bottom-0 h-1 origin-left animate-hero-progress bg-brand-500"
+                           />
+                        )}
+                     </button>
+                  );
+               })}
+            </div>
+         )}
       </section>
    );
 }
