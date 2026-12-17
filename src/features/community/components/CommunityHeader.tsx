@@ -1,3 +1,4 @@
+import { MessagesSquare } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { NavLink } from 'react-router-dom';
 import PageBanner from '@/components/common/PageBanner';
@@ -13,7 +14,9 @@ function tabClassName({ isActive }: { isActive: boolean }): string {
 export default function CommunityHeader(): ReactElement {
    return (
       <PageBanner
+         eyebrow="Góc người yêu phim"
          title="Cộng đồng điện ảnh"
+         icon={MessagesSquare}
          description="Chia sẻ cảm nhận và khám phá góc nhìn của những người yêu phim."
       >
          <nav aria-label="Chuyên mục cộng đồng" className="flex gap-6">

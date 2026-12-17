@@ -1,10 +1,11 @@
+import type { LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { Link } from 'react-router-dom';
 import Reveal from '@/components/common/Reveal';
 import SectionHeading from '@/components/common/SectionHeading';
 import { cn } from '@/lib/common/utils';
 import type { Movie } from '@/types/movie/movie';
 import PosterMovieCard from './PosterMovieCard';
+import ViewAllLink from './ViewAllLink';
 
 type MovieGridColumns = 3 | 4 | 5;
 
@@ -17,15 +18,25 @@ interface HomeMovieSectionProps {
    emptyMessage: string;
    viewAllTo: string;
    hideWhenEmpty?: boolean;
+   icon?: LucideIcon;
 }
 
 const GRID_COLUMN_CLASS_NAMES: Record<MovieGridColumns, string> = {
    3: 'grid-cols-2 md:grid-cols-3',
-   4: 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
+   4: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
    5: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5',
 };
 
-const SKELETON_KEYS: string[] = ['skeleton-1', 'skeleton-2', 'skeleton-3', 'skeleton-4', 'skeleton-5'];
+const SKELETON_KEYS: string[] = [
+   'skeleton-1',
+   'skeleton-2',
+   'skeleton-3',
+   'skeleton-4',
+   'skeleton-5',
+   'skeleton-6',
+   'skeleton-7',
+   'skeleton-8',
+];
 
 export function HomeMovieSection({
    sectionId,
@@ -36,6 +47,7 @@ export function HomeMovieSection({
    emptyMessage,
    viewAllTo,
    hideWhenEmpty = false,
+   icon,
 }: HomeMovieSectionProps): ReactElement | null {
    const headingId: string = `${sectionId}-heading`;
 
@@ -45,15 +57,15 @@ export function HomeMovieSection({
 
    return (
       <section id={sectionId} aria-labelledby={headingId} className="px-4 py-10 sm:px-6 sm:py-12 lg:px-12">
-         <div className="mx-auto max-w-4xl">
-            <SectionHeading title={title} headingId={headingId} className="mb-8" />
+         <div className="mx-auto max-w-6xl">
+            <SectionHeading title={title} headingId={headingId} icon={icon} className="mb-8" />
 
             {isLoading && (
                <div
-                  className={cn('grid gap-x-6 gap-y-10 sm:gap-x-8', GRID_COLUMN_CLASS_NAMES[columns])}
+                  className={cn('grid gap-x-5 gap-y-10 sm:gap-x-6', GRID_COLUMN_CLASS_NAMES[columns])}
                   aria-hidden="true"
                >
-                  {SKELETON_KEYS.slice(0, columns).map((skeletonKey) => (
+                  {SKELETON_KEYS.slice(0, columns * 2).map((skeletonKey) => (
                      <div key={skeletonKey} className="space-y-3">
                         <div className="aspect-[2/3] animate-pulse rounded-lg bg-brand-100" />
                         <div className="h-4 w-3/4 animate-pulse rounded bg-brand-100" />
@@ -69,21 +81,14 @@ export function HomeMovieSection({
             )}
             {!isLoading && movies.length > 0 && (
                <>
-                  <div className={cn('grid gap-x-6 gap-y-10 sm:gap-x-8', GRID_COLUMN_CLASS_NAMES[columns])}>
+                  <div className={cn('grid gap-x-5 gap-y-10 sm:gap-x-6', GRID_COLUMN_CLASS_NAMES[columns])}>
                      {movies.map((movie, movieIndex) => (
                         <Reveal key={movie.id} delayMs={(movieIndex % columns) * 70} className="h-full">
                            <PosterMovieCard movie={movie} />
                         </Reveal>
                      ))}
                   </div>
-                  <div className="mt-8 flex justify-center">
-                     <Link
-                        to={viewAllTo}
-                        className="rounded-full border border-brand-600 bg-white px-8 py-2 text-xs font-bold uppercase tracking-wide text-brand-700 shadow-sm transition-colors hover:bg-brand-600 hover:text-white"
-                     >
-                        Xem tất cả
-                     </Link>
-                  </div>
+                  <ViewAllLink to={viewAllTo} label="Xem tất cả" />
                </>
             )}
          </div>

@@ -1,3 +1,4 @@
+import { MapPinned } from 'lucide-react';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 import { getPublicCinemas, getPublicCities } from '@/api/cinema/cinemaApi';
@@ -33,6 +34,7 @@ export function CinemaListPage(): ReactElement {
       <>
          <PageBanner
             eyebrow="Rạp chiếu toàn quốc"
+            icon={MapPinned}
             title="Hệ thống rạp chiếu"
             description="Chọn tỉnh/thành phố để xem các cụm rạp, tiện ích đi kèm và sơ đồ ghế từng phòng chiếu."
          />

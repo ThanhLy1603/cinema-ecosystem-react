@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft, Box, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { Link, Navigate, useParams, useSearchParams, type SetURLSearchParams } from 'react-router-dom';
 import {
@@ -40,6 +40,8 @@ import { useHoldCountdown } from '@/lib/booking/useHoldCountdown';
 import { useSeatMapRealtime } from '@/lib/booking/useSeatMapRealtime';
 import { buildDisplayedSeatIds, toGridSeat } from '@/lib/booking/seatSelection';
 import { parsePositiveInteger, parseSeatIdList } from '../utils/selectionParams';
+import SeatViewModal from '../components/SeatViewModal';
+import { cn } from '@/lib/common/utils';
 
 const PENDING_OTHER_SHOWTIME_CODE: string = 'PENDING_BOOKING_OTHER_SHOWTIME';
 const SEAT_ALREADY_HELD_CODE: string = 'SEAT_ALREADY_HELD';
@@ -126,6 +128,8 @@ export function SeatSelectionPage(): ReactElement {
    const setNotice: (notice: string | null) => void = useBookingStore((bookingState) => bookingState.setNotice);
    const notice: string | null = useBookingStore((bookingState) => bookingState.notice);
    const [conflictSeatId, setConflictSeatId] = useState<number | null>(null);
+   const [previewSeatId, setPreviewSeatId] = useState<number | null>(null);
+   const [isSeatViewEnabled, setIsSeatViewEnabled] = useState<boolean>(false);
    const seatTypesQuery: UseQueryResult<SeatType[]> = useSeatTypes();
    const seatMapQuery: UseQueryResult<ShowtimeSeatMap> = useQuery<ShowtimeSeatMap>({
       queryKey: showtimeSeatMapKey(showtimeId ?? 0),
@@ -343,19 +347,16 @@ export function SeatSelectionPage(): ReactElement {
       price: priceBySeatId.get(showtimeSeat.id) ?? showtimeSeat.price,
    }));
 
-   function handleSeatPick(gridSeat: GridSeat): void {
-      const pickedShowtimeSeat: ShowtimeSeat | undefined = seatMap.seats.find(
-         (showtimeSeat) => showtimeSeat.id === gridSeat.id,
-      );
-      if (!pickedShowtimeSeat || isBusy) {
+   function toggleSeat(showtimeSeat: ShowtimeSeat): void {
+      if (isBusy) {
          return;
       }
-      if (mySeatIds.has(pickedShowtimeSeat.id)) {
-         releaseMutation.mutate(pickedShowtimeSeat.id);
+      if (mySeatIds.has(showtimeSeat.id)) {
+         releaseMutation.mutate(showtimeSeat.id);
          return;
       }
-      if (pickedShowtimeSeat.state !== 'AVAILABLE') {
-         setNotice(OCCUPIED_SEAT_NOTICES[pickedShowtimeSeat.state]);
+      if (showtimeSeat.state !== 'AVAILABLE') {
+         setNotice(OCCUPIED_SEAT_NOTICES[showtimeSeat.state]);
          return;
       }
       if (mySeatIds.size >= MAX_SEATS_PER_BOOKING) {
@@ -363,7 +364,45 @@ export function SeatSelectionPage(): ReactElement {
          return;
       }
       setNotice(null);
-      holdMutation.mutate(pickedShowtimeSeat.id);
+      holdMutation.mutate(showtimeSeat.id);
+   }
+
+   function handleSeatPick(gridSeat: GridSeat): void {
+      const pickedShowtimeSeat: ShowtimeSeat | undefined = seatMap.seats.find(
+         (showtimeSeat) => showtimeSeat.id === gridSeat.id,
+      );
+      if (!pickedShowtimeSeat || isBusy) {
+         return;
+      }
+      const isPickedByMe: boolean = mySeatIds.has(pickedShowtimeSeat.id);
+      if (!isPickedByMe && pickedShowtimeSeat.state !== 'AVAILABLE') {
+         setNotice(OCCUPIED_SEAT_NOTICES[pickedShowtimeSeat.state]);
+         return;
+      }
+      if (isSeatViewEnabled) {
+         setNotice(null);
+         setPreviewSeatId(pickedShowtimeSeat.id);
+         return;
+      }
+      toggleSeat(pickedShowtimeSeat);
+   }
+
+   function handleToggleSeatFromView(seatId: number): void {
+      const toggledShowtimeSeat: ShowtimeSeat | undefined = seatMap.seats.find(
+         (showtimeSeat) => showtimeSeat.id === seatId,
+      );
+      setPreviewSeatId(null);
+      if (toggledShowtimeSeat) {
+         toggleSeat(toggledShowtimeSeat);
+      }
+   }
+
+   function handleClosePreview(): void {
+      setPreviewSeatId(null);
+   }
+
+   function handleToggleSeatView(): void {
+      setIsSeatViewEnabled((previousIsSeatViewEnabled) => !previousIsSeatViewEnabled);
    }
 
    function handleHoldSuggestedSeats(): void {
@@ -406,8 +445,30 @@ export function SeatSelectionPage(): ReactElement {
          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
             <section className="space-y-5 rounded-2xl border border-ink-200 bg-white p-5 shadow-xs sm:p-6">
                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-bold text-ink-900">Sơ đồ ghế · {seatMap.hallName}</h2>
+                  <div>
+                     <h2 className="text-lg font-bold text-ink-900">Sơ đồ ghế · {seatMap.hallName}</h2>
+                     <p className="mt-0.5 text-xs text-ink-500">
+                        {isSeatViewEnabled
+                           ? 'Bấm vào một ghế để xem góc nhìn thật từ chỗ ngồi đó.'
+                           : 'Bấm vào ghế để chọn hoặc bỏ chọn. Bật Xem 3D từ ghế nếu muốn xem góc nhìn thật.'}
+                     </p>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
+                     <button
+                        type="button"
+                        role="switch"
+                        aria-checked={isSeatViewEnabled}
+                        onClick={handleToggleSeatView}
+                        className={cn(
+                           'inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500',
+                           isSeatViewEnabled
+                              ? 'bg-brand-50 text-brand-700 ring-brand-300'
+                              : 'bg-white text-ink-500 ring-ink-200 hover:bg-ink-50',
+                        )}
+                     >
+                        <Box className="size-3.5" aria-hidden="true" />
+                        Xem 3D từ ghế
+                     </button>
                      <ConnectionBadge connectionState={connectionState} />
                   </div>
                </div>
@@ -460,6 +521,19 @@ export function SeatSelectionPage(): ReactElement {
                   bookingStates={['selected', 'held', 'sold']}
                />
             </section>
+
+            {previewSeatId !== null && (
+               <SeatViewModal
+                  seatMap={seatMap}
+                  viewSeatId={previewSeatId}
+                  selectedSeatIds={displayedSeatIds}
+                  seatTypes={seatTypesQuery.data ?? []}
+                  isBusy={isBusy}
+                  onChangeSeat={setPreviewSeatId}
+                  onToggleSeat={handleToggleSeatFromView}
+                  onClose={handleClosePreview}
+               />
+            )}
 
             <BookingSummaryAside
                movieTitle={seatMap.movieTitle}

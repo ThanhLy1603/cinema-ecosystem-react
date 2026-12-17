@@ -1,4 +1,5 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { CalendarClock, Clapperboard } from 'lucide-react';
 import type { ReactElement } from 'react';
 import { getPublicCinemas } from '@/api/cinema/cinemaApi';
 import { getPublicFnbMenu } from '@/api/fnb/fnbApi';
@@ -19,8 +20,8 @@ import HomePromotions from '../components/HomePromotions';
 import HomeSchedule from '../components/HomeSchedule';
 import { HomeLeftRail, HomeRightRail } from '../components/HomeSideRails';
 
-const NOW_SHOWING_PAGE_SIZE: number = 6;
-const COMING_SOON_PAGE_SIZE: number = 6;
+const NOW_SHOWING_PAGE_SIZE: number = 8;
+const COMING_SOON_PAGE_SIZE: number = 8;
 const MAX_HERO_SLIDES: number = 5;
 
 const NOW_SHOWING_PARAMS: MovieSearchParams = { status: 'NOW_SHOWING', page: 0, size: NOW_SHOWING_PAGE_SIZE };
@@ -64,9 +65,10 @@ export function HomePage(): ReactElement {
                <HomeMovieSection
                   sectionId="now-showing-section"
                   title="Phim đang chiếu"
+                  icon={Clapperboard}
                   movies={nowShowingMovies}
                   isLoading={nowShowingQuery.isPending}
-                  columns={3}
+                  columns={4}
                   emptyMessage="Hiện chưa có phim nào đang chiếu."
                   viewAllTo="/movies"
                />
@@ -75,9 +77,10 @@ export function HomePage(): ReactElement {
                <HomeMovieSection
                   sectionId="coming-soon-section"
                   title="Phim sắp chiếu"
+                  icon={CalendarClock}
                   movies={comingSoonMovies}
                   isLoading={comingSoonQuery.isPending}
-                  columns={3}
+                  columns={4}
                   emptyMessage="Hiện chưa có phim sắp chiếu."
                   viewAllTo="/movies?status=COMING_SOON"
                   hideWhenEmpty
